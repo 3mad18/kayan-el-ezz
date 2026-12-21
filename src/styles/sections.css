@@ -1537,9 +1537,9 @@
 
 @media (min-width: 961px) {
   .section {
-    min-height: calc(100svh - var(--header-height));
-    display: flex;
-    align-items: center;
+    min-height: auto;
+    display: block;
+    align-items: initial;
   }
 
   .section > .container {
@@ -1553,7 +1553,7 @@
   .section--band,
   .section--void,
   .services-section {
-    align-items: center;
+    align-items: initial;
   }
 }
 
@@ -1660,8 +1660,25 @@
     margin-bottom: 2.25rem;
   }
 
+  #about,
+  #services {
+    padding-block: 2.25rem;
+  }
+
   .pillars-bar {
     margin-top: 0.75rem;
+  }
+}
+
+@media (min-width: 961px) {
+  #about,
+  #services {
+    padding-block: clamp(3.25rem, 5vw, 4.5rem);
+  }
+
+  #about .section-header,
+  #services .section-header {
+    margin-bottom: clamp(2rem, 3vw, 2.75rem);
   }
 }
 
