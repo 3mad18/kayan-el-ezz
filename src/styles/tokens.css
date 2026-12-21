@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Kayan El-Ezz — Design Tokens
+   Modern Corporate Luxury · Obsidian Midnight Navy · Brushed Champagne Gold
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-void: #04070d;
+  --bg-canvas: #070b14;
+  --bg-band: #090e1a;
+  --bg-elevated: #0d1322;
+  --bg-elevated-hover: #121a2e;
+  --bg-glass: rgba(11, 17, 30, 0.72);
+  --bg-glass-strong: rgba(7, 11, 20, 0.88);
+  --bg-tile: rgba(18, 25, 40, 0.82);
+
+  /* Signature Champagne Gold Scale */
+  --gold-200: #f3e2be;
+  --gold-300: #ebd19f;
+  --gold-400: #dfc18d;
+  --gold-500: #c9a56b;
+  --gold-600: #a4814a;
+  --gold-soft: rgba(223, 193, 141, 0.1);
+  --gold-glow: rgba(223, 193, 141, 0.22);
+
+  /* Subtle Cool Architectural Accent (Engineering & Tech harmony) */
+  --sky-accent: #8fb4d6;
+  --sky-soft: rgba(143, 180, 214, 0.08);
+
+  /* Ivory & Slate Ink Hierarchy */
+  --ink-primary: #f5f2eb;
+  --ink-secondary: #bcc3cf;
+  --ink-muted: #8892a4;
+  --ink-subtle: #647084;
+  --ink-on-gold: #0a0f18;
+
+  /* Status Colors */
+  --success: #58c492;
+  --success-soft: rgba(88, 196, 146, 0.12);
+  --danger: #e47a7a;
+  --danger-soft: rgba(228, 122, 122, 0.12);
+  --whatsapp: #25d366;
+  --whatsapp-dark: #1ea853;
+
+  /* Hairline Borders */
+  --border-subtle: rgba(245, 242, 235, 0.07);
+  --border-default: rgba(245, 242, 235, 0.12);
+  --border-strong: rgba(245, 242, 235, 0.22);
+  --border-gold: rgba(223, 193, 141, 0.28);
+  --border-gold-strong: rgba(223, 193, 141, 0.56);
+
+  /* Typography (Next.js Google Fonts) */
+  --font-display: var(--font-alexandria), var(--font-ibm-plex-arabic), system-ui, sans-serif;
+  --font-body: var(--font-ibm-plex-arabic), system-ui, -apple-system, sans-serif;
+
+  /* Fluid Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.35rem, 1.8vw, 1.65rem);
+  --text-2xl: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-3xl: clamp(2.15rem, 3.8vw, 3.1rem);
+  --text-hero: clamp(2.5rem, 5.2vw, 4.45rem);
+
+  /* Spacing System */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --section-py: clamp(4.75rem, 8vw, 7.5rem);
+
+  /* Layout */
+  --container-max: 1280px;
+  --container-pad: clamp(1.25rem, 4vw, 2.75rem);
+  --header-height: 82px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 18px 46px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 30px 75px rgba(0, 0, 0, 0.58);
+  --shadow-gold: 0 10px 30px rgba(223, 193, 141, 0.24);
+  --shadow-gold-hover: 0 14px 36px rgba(223, 193, 141, 0.36);
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 640ms;
+}

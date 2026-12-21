@@ -1,0 +1,95 @@
+'use client';
+
+import React from 'react';
+import { SITE_CONTENT, buildWhatsAppUrl } from '@/data/site-content';
+import { BrandMark, MapPinIcon, PhoneIcon, WhatsAppIcon } from './Icons';
+
+interface FooterProps {
+  onOpenService: (serviceId: string) => void;
+}
+
+export function Footer({ onOpenService }: FooterProps) {
+  const waUrl = buildWhatsAppUrl();
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="site-footer" role="contentinfo">
+      <div className="container">
+        <div className="footer-grid">
+          <div className="footer-about">
+            <a href="#home" className="brand" aria-label={SITE_CONTENT.brand.nameAr}>
+              <span className="brand__mark">
+                <BrandMark idSuffix="footer" />
+              </span>
+              <span className="brand__text">
+                <span className="brand__name">{SITE_CONTENT.brand.nameAr}</span>
+                <span className="brand__sub">{SITE_CONTENT.brand.nameEn}</span>
+              </span>
+            </a>
+            <p>{SITE_CONTENT.brand.footerSummary}</p>
+          </div>
+
+          <div>
+            <h3 className="footer-heading">روابط الموقع</h3>
+            <nav className="footer-links" aria-label="روابط التذييل">
+              {SITE_CONTENT.navLinks.map((link) => (
+                <a key={link.id} href={link.href} className="footer-link">
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div>
+            <h3 className="footer-heading">خدماتنا</h3>
+            <div className="footer-links">
+              {SITE_CONTENT.services.map((service) => (
+                <button
+                  key={service.id}
+                  type="button"
+                  className="footer-link"
+                  onClick={() => onOpenService(service.id)}
+                >
+                  {service.title}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="footer-heading">معلومات التواصل</h3>
+            <div className="footer-contact-list">
+              <div className="footer-contact-item">
+                <PhoneIcon />
+                <a href={SITE_CONTENT.contact.phoneHref} className="ltr-inline">
+                  {SITE_CONTENT.contact.phoneDisplay}
+                </a>
+              </div>
+              <div className="footer-contact-item">
+                <MapPinIcon />
+                <span>
+                  {SITE_CONTENT.contact.countryCode} — {SITE_CONTENT.contact.countryAr}
+                </span>
+              </div>
+              {waUrl && (
+                <div className="footer-contact-item">
+                  <WhatsAppIcon />
+                  <a href={waUrl} target="_blank" rel="noopener noreferrer">
+                    تواصل مباشر عبر واتساب
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p>
+            © {year} {SITE_CONTENT.brand.copyrightHolder}. جميع الحقوق محفوظة.
+          </p>
+          <p className="footer-bottom__note">حلول متكاملة تصنع الفرق في أعمالك</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
