@@ -25,6 +25,57 @@ export function KayanSite() {
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const scrollToSection = useCallback((sectionId: string, updateHash = true) => {
+    const target = sectionId === 'home'
+      ? document.getElementById('home')
+      : document.getElementById(sectionId);
+
+    if (!target) return;
+
+    const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
+    const top = sectionId === 'home'
+      ? 0
+      : Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 12);
+
+    window.scrollTo({ top, behavior: 'smooth' });
+
+    if (updateHash) {
+      const hash = sectionId === 'home' ? '#home' : `#${sectionId}`;
+      if (window.location.hash !== hash) {
+        window.history.pushState(null, '', hash);
+      }
+    }
+  }, []);
+
+  React.useEffect(() => {
+    const handleHashNavigation = () => {
+      const id = window.location.hash.replace('#', '');
+      if (!id) return;
+      window.setTimeout(() => scrollToSection(id, false), 80);
+    };
+
+    handleHashNavigation();
+    window.addEventListener('hashchange', handleHashNavigation);
+    window.addEventListener('popstate', handleHashNavigation);
+
+    const handleAnchorClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor) return;
+      const id = anchor.getAttribute('href')?.replace('#', '');
+      if (!id) return;
+      event.preventDefault();
+      scrollToSection(id);
+    };
+
+    document.addEventListener('click', handleAnchorClick);
+    return () => {
+      window.removeEventListener('hashchange', handleHashNavigation);
+      window.removeEventListener('popstate', handleHashNavigation);
+      document.removeEventListener('click', handleAnchorClick);
+    };
+  }, [scrollToSection]);
+
   const openService = useCallback((serviceId: string) => {
     const found = SITE_CONTENT.services.find((s) => s.id === serviceId) ?? null;
     setActiveService(found);
@@ -45,9 +96,8 @@ export function KayanSite() {
   const handleOrderService = useCallback((serviceTitle: string) => {
     setActiveService(null);
     setPreselectedService(serviceTitle);
-    const contactEl = document.getElementById('contact');
-    contactEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+    window.setTimeout(() => scrollToSection('contact'), 180);
+  }, [scrollToSection]);
 
   return (
     <>

@@ -13,7 +13,7 @@
 html {
   direction: rtl;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + 12px);
+  scroll-padding-top: calc(var(--header-height) + 16px);
   background-color: var(--bg-void);
   color: var(--ink-primary);
   font-size: 16px;

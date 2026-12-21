@@ -76,7 +76,7 @@ export function Header() {
           }
         });
       },
-      { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
+      { rootMargin: '-76px 0px -55% 0px', threshold: 0 }
     );
 
     sections.forEach((sec) => spy.observe(sec));
