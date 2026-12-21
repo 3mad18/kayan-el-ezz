@@ -13,7 +13,7 @@
 html {
   direction: rtl;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + 16px);
+  scroll-padding-top: var(--header-height);
   background-color: var(--bg-void);
   color: var(--ink-primary);
   font-size: 16px;
@@ -150,7 +150,7 @@ p {
 
 .section {
   position: relative;
-  padding-top: clamp(1.75rem, 3vw, 2.75rem);
+  padding-top: 0;
   padding-bottom: var(--section-py);
 }
 

@@ -1527,7 +1527,7 @@
 
 /* ---------- Stable Responsive Page Geometry ---------- */
 .section {
-  scroll-margin-top: calc(var(--header-height) + 16px);
+  scroll-margin-top: var(--header-height);
 }
 
 .hero {
@@ -1582,7 +1582,7 @@
 
   .section {
     --section-py-local: clamp(4.25rem, 7vw, 5.5rem);
-    padding-top: 1.75rem;
+    padding-top: 0;
     padding-bottom: var(--section-py-local);
   }
 
@@ -1620,7 +1620,7 @@
 
   .section {
     --section-py-local: clamp(3.75rem, 9vw, 5rem);
-    padding-top: 1.5rem;
+    padding-top: 0;
     padding-bottom: var(--section-py-local);
   }
 }
@@ -1655,7 +1655,7 @@
 
   .section {
     --section-py-local: 3.25rem;
-    padding-top: 1.25rem;
+    padding-top: 0;
     padding-bottom: 2.75rem;
   }
 
@@ -1665,7 +1665,7 @@
 
   #about,
   #services {
-    padding-top: 1.25rem;
+    padding-top: 0;
     padding-bottom: 2.25rem;
   }
 
@@ -1677,7 +1677,7 @@
 @media (min-width: 961px) {
   #about,
   #services {
-    padding-top: clamp(1.5rem, 2.5vw, 2.25rem);
+    padding-top: 0;
     padding-bottom: clamp(3.25rem, 5vw, 4.5rem);
   }
 

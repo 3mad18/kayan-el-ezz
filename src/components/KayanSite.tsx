@@ -35,7 +35,7 @@ export function KayanSite() {
     const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
     const top = sectionId === 'home'
       ? 0
-      : Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 12);
+      : Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight);
 
     window.scrollTo({ top, behavior: 'smooth' });
 
@@ -109,13 +109,9 @@ export function KayanSite() {
 
       <main id="main-content">
         <Hero onOpenService={openService} />
-        <div className="hairline-divider" aria-hidden="true" />
         <About />
-        <div className="hairline-divider" aria-hidden="true" />
         <Services onOpenService={openService} />
-        <div className="hairline-divider" aria-hidden="true" />
         <WhyUs />
-        <div className="hairline-divider" aria-hidden="true" />
         <HowWeWork />
         <CtaBanner />
         <ContactSection selectedService={preselectedService} onNotify={notify} />
