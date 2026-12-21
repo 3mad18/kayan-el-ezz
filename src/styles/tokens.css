@@ -5,9 +5,9 @@
 
 :root {
   /* Core Surfaces */
-  --bg-void: #04070d;
-  --bg-canvas: #070b14;
-  --bg-band: #090e1a;
+  --bg-void: #050710;
+  --bg-canvas: #080b14;
+  --bg-band: #0a0e18;
   --bg-elevated: #0d1322;
   --bg-elevated-hover: #121a2e;
   --bg-glass: rgba(11, 17, 30, 0.72);
@@ -24,8 +24,8 @@
   --gold-glow: rgba(223, 193, 141, 0.22);
 
   /* Digital & technical accent */
-  --sky-accent: #79bdd2;
-  --sky-soft: rgba(121, 189, 210, 0.09);
+  --sky-accent: #64d9ee;
+  --sky-soft: rgba(100, 217, 238, 0.09);
 
   /* Ivory & Slate Ink Hierarchy */
   --ink-primary: #f5f2eb;

@@ -2,35 +2,25 @@ import React from 'react';
 import type { IconName } from '@/data/site-content';
 
 export function BrandMark({ idSuffix = 'main' }: { idSuffix?: string }) {
-  const gradId = `kayanGoldGrad-${idSuffix}`;
+  const gradId = `kayanTechGrad-${idSuffix}`;
   return (
-    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
-        <linearGradient id={gradId} x1="6" y1="4" x2="38" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#f3e2be" />
-          <stop offset="50%" stopColor="#dfc18d" />
-          <stop offset="100%" stopColor="#a8844c" />
+        <linearGradient id={gradId} x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#80e1ff" />
+          <stop offset="48%" stopColor="#4ca4cf" />
+          <stop offset="100%" stopColor="#d9b66f" />
         </linearGradient>
       </defs>
+      <rect x="3" y="3" width="42" height="42" rx="13" fill="#09111d" stroke={`url(#${gradId})`} strokeWidth="1.2" />
+      <path d="M13 14V34M13 24L24 14M19 19.5L34 34" stroke={`url(#${gradId})`} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="34" cy="14" r="3" fill="#09111d" stroke="#80e1ff" strokeWidth="1.5" />
       <path
-        d="M22 3L38.5 12.5V31.5L22 41L5.5 31.5V12.5L22 3Z"
-        stroke={`url(#${gradId})`}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M22 10L32.5 16V28L22 34L11.5 28V16L22 10Z"
-        stroke={`url(#${gradId})`}
-        strokeWidth="1.1"
-        strokeOpacity="0.55"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16.5 15V29M16.5 22L27.5 15M21 19.2L28 29"
-        stroke={`url(#${gradId})`}
-        strokeWidth="1.8"
+        d="M36 8H40.5M36 11H38.5"
+        stroke="#d9b66f"
+        strokeWidth="1"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeOpacity="0.8"
       />
     </svg>
   );

@@ -68,37 +68,77 @@ export function Hero({ onOpenService }: HeroProps) {
             </div>
           </div>
 
-          <div className="hero-system" aria-label="نظام إدارة متكامل">
-            <div className="hero-system__head">
-              <div>
-                <span className="hero-system__status-dot" />
-                <span>نظام الكيان الذكي</span>
+          <div className="command-deck" aria-label="لوحة تشغيل ذكية">
+            <div className="command-deck__topbar">
+              <div className="command-deck__brand">
+                <span className="command-deck__status" />
+                <span>KE / COMMAND CENTER</span>
               </div>
-              <span className="hero-system__live">LIVE</span>
+              <div className="command-deck__controls" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
             </div>
-            <div className="hero-system__grid">
-              <div className="hero-system__core">
-                <span>KE</span>
-                <i />
-              </div>
-              {SITE_CONTENT.services.slice(0, 4).map((service, index) => (
-                <div
-                  key={service.id}
-                  className={`hero-system__node hero-system__node--${index + 1}`}
-                >
-                  <DomainIcon name={service.icon} />
-                  <span>{service.title}</span>
+
+            <div className="command-deck__body">
+              <aside className="command-deck__rail" aria-hidden="true">
+                <span className="is-active">01</span>
+                <span>02</span>
+                <span>03</span>
+                <span>04</span>
+              </aside>
+
+              <div className="command-deck__main">
+                <div className="command-deck__heading">
+                  <div>
+                    <span>System performance</span>
+                    <strong>+28.4%</strong>
+                  </div>
+                  <span className="command-deck__live">LIVE DATA</span>
                 </div>
-              ))}
-              <span className="hero-system__line hero-system__line--1" />
-              <span className="hero-system__line hero-system__line--2" />
-              <span className="hero-system__line hero-system__line--3" />
-              <span className="hero-system__line hero-system__line--4" />
+
+                <div className="command-deck__chart" aria-hidden="true">
+                  <div className="command-deck__chart-labels">
+                    <span>100</span><span>75</span><span>50</span><span>25</span>
+                  </div>
+                  <svg viewBox="0 0 520 210" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#64d9ee" stopOpacity="0.34" />
+                        <stop offset="100%" stopColor="#64d9ee" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path className="command-deck__area" d="M0 176 C55 168 62 135 112 144 C168 154 174 88 224 112 C280 138 295 65 344 82 C398 101 422 42 520 22 L520 210 L0 210Z" fill="url(#chartFill)" />
+                    <path className="command-deck__line" d="M0 176 C55 168 62 135 112 144 C168 154 174 88 224 112 C280 138 295 65 344 82 C398 101 422 42 520 22" fill="none" />
+                    <circle cx="520" cy="22" r="5" className="command-deck__dot" />
+                  </svg>
+                </div>
+
+                <div className="command-deck__stats">
+                  <div>
+                    <span>العمليات الآلية</span>
+                    <strong>92%</strong>
+                    <i><b style={{ width: '92%' }} /></i>
+                  </div>
+                  <div>
+                    <span>سرعة الاستجابة</span>
+                    <strong>0.8<small>s</small></strong>
+                    <i><b style={{ width: '76%' }} /></i>
+                  </div>
+                  <div>
+                    <span>الأنظمة المتصلة</span>
+                    <strong>24</strong>
+                    <i><b style={{ width: '84%' }} /></i>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="hero-system__metrics">
-              <div><strong>5</strong><span>مسارات متصلة</span></div>
-              <div><strong>24/7</strong><span>دعم وتشغيل</span></div>
-              <div><strong>1</strong><span>منظومة موحدة</span></div>
+
+            <div className="command-deck__footer">
+              <span><i /> الكوادر المتصلة</span>
+              <span><i /> الأتمتة نشطة</span>
+              <span><i /> الدعم متاح</span>
             </div>
           </div>
         </div>
