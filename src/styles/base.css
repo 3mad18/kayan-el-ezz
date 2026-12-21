@@ -150,7 +150,8 @@ p {
 
 .section {
   position: relative;
-  padding-block: var(--section-py);
+  padding-top: clamp(1.75rem, 3vw, 2.75rem);
+  padding-bottom: var(--section-py);
 }
 
 .section--band {
