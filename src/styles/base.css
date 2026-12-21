@@ -242,6 +242,10 @@ p {
   word-spacing: 0;
 }
 
+.about-title {
+  margin-top: clamp(14px, 1.5vw, 24px);
+}
+
 .section-lead {
   font-size: var(--text-md);
   line-height: 1.9;

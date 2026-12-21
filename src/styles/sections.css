@@ -1665,6 +1665,10 @@
     padding-top: 12px;
   }
 
+  .about-title {
+    margin-top: 12px;
+  }
+
   #about,
   #services {
     padding-top: 5px;
