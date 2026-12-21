@@ -7,7 +7,6 @@ export function HowWeWork() {
     <section className="section section--void" id="how-we-work" aria-labelledby="process-title">
       <div className="container">
         <Reveal className="section-header section-header--center">
-          <p className="eyebrow">آلية العمل</p>
           <h2 className="section-title" id="process-title">
             منهجية واضحة من <span className="text-gold">الفهم إلى التطوير</span> المستمر
           </h2>

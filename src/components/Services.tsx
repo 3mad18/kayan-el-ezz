@@ -14,7 +14,6 @@ export function Services({ onOpenService }: ServicesProps) {
     <section className="section services-section" id="services" aria-labelledby="services-title">
       <div className="container">
         <Reveal className="section-header">
-          <p className="eyebrow">خدماتنا</p>
           <h2 className="section-title" id="services-title">
             خمسة مسارات <span className="text-gold">ذكية ومتصلة</span> لتطوير أعمالك
           </h2>

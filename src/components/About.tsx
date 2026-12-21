@@ -9,7 +9,6 @@ export function About() {
       <div className="container">
         <div className="about-grid">
           <Reveal>
-            <p className="eyebrow">من نحن</p>
             <h2 className="section-title" id="about-title">
               شريك أعمال يجمع <span className="text-gold">الخبرة البشرية</span> والذكاء التشغيلي
             </h2>

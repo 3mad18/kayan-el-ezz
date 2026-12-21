@@ -14,9 +14,6 @@ export function CtaBanner() {
       </div>
 
       <Reveal className="container cta-section__content">
-        <p className="eyebrow" style={{ justifyContent: 'center' }}>
-          ابدأ شراكتك معنا
-        </p>
         <h2 className="cta-section__title" id="cta-title">
           هل تبحث عن شريك يساعدك على <span className="text-gold-gradient">تطوير أعمالك؟</span>
         </h2>

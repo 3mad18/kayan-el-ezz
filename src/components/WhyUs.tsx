@@ -12,7 +12,6 @@ export function WhyUs() {
     >
       <div className="container">
         <Reveal className="section-header section-header--center">
-          <p className="eyebrow">لماذا نحن؟</p>
           <h2 className="section-title" id="why-title">
             ركائز تصنع الفارق في <span className="text-gold">شراكتنا معك</span>
           </h2>

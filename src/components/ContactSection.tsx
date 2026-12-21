@@ -132,7 +132,6 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
     <section className="section section--band" id="contact" aria-labelledby="contact-title">
       <div className="container">
         <Reveal className="section-header">
-          <p className="eyebrow">تواصل معنا</p>
           <h2 className="section-title" id="contact-title">
             لنتحدث حول <span className="text-gold">متطلبات أعمالك</span>
           </h2>
