@@ -990,16 +990,17 @@ textarea.form-control {
 
 /* ---------- Modern Header & Cards ---------- */
 .site-header {
-  height: 76px;
+  height: var(--header-height);
 }
 
 .site-header.is-scrolled {
-  width: calc(100% - 32px);
-  inset-inline: 16px;
-  top: 10px;
-  height: 64px;
-  border: 1px solid rgba(100, 217, 238, 0.11);
-  border-radius: 18px;
+  width: 100%;
+  inset-inline: 0;
+  top: 0;
+  height: var(--header-height);
+  border: 0;
+  border-bottom: 1px solid rgba(100, 217, 238, 0.11);
+  border-radius: 0;
   background: rgba(7, 10, 18, 0.88);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
 }

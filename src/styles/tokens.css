@@ -82,7 +82,7 @@
   /* Layout */
   --container-max: 1280px;
   --container-pad: clamp(1.25rem, 4vw, 2.75rem);
-  --header-height: 82px;
+  --header-height: 76px;
 
   /* Radii */
   --radius-xs: 6px;
