@@ -301,3 +301,76 @@ html[data-theme='dark'] .footer-contact-item a,
 html[data-theme='dark'] .footer-link:hover {
   color: #f5f2eb;
 }
+
+/* ---------- Complete Dark Text Coverage ---------- */
+html[data-theme='dark'] .brand__name,
+html[data-theme='dark'] .pillar-item__title,
+html[data-theme='dark'] .service-card__title,
+html[data-theme='dark'] .about-pillar__title,
+html[data-theme='dark'] .why-item__title,
+html[data-theme='dark'] .process-step__title,
+html[data-theme='dark'] .cta-section__title,
+html[data-theme='dark'] .contact-card__value,
+html[data-theme='dark'] .contact-card__value a,
+html[data-theme='dark'] .drawer__title,
+html[data-theme='dark'] .drawer__subtitle,
+html[data-theme='dark'] .drawer__highlight-title,
+html[data-theme='dark'] .drawer__list-item,
+html[data-theme='dark'] .form-label,
+html[data-theme='dark'] .mobile-menu__link,
+html[data-theme='dark'] .footer-heading,
+html[data-theme='dark'] .footer-contact-item a,
+html[data-theme='dark'] .command-deck__heading strong,
+html[data-theme='dark'] .tech-console__title strong,
+html[data-theme='dark'] .tech-console__cards strong,
+html[data-theme='dark'] .command-deck__stats strong,
+html[data-theme='dark'] .tech-console__status,
+html[data-theme='dark'] .command-deck__live {
+  color: #f5f2eb;
+}
+
+html[data-theme='dark'] .drawer__badge,
+html[data-theme='dark'] .eyebrow,
+html[data-theme='dark'] .text-gold,
+html[data-theme='dark'] .brand__sub,
+html[data-theme='dark'] .service-card__cta,
+html[data-theme='dark'] .why-item__index,
+html[data-theme='dark'] .footer-link:hover {
+  color: #64d9ee;
+}
+
+html[data-theme='dark'] .about-pillar p,
+html[data-theme='dark'] .service-card__desc,
+html[data-theme='dark'] .service-card__item,
+html[data-theme='dark'] .why-item__desc,
+html[data-theme='dark'] .process-step__desc,
+html[data-theme='dark'] .section-lead,
+html[data-theme='dark'] .contact-card__label,
+html[data-theme='dark'] .contact-card__note,
+html[data-theme='dark'] .drawer__desc,
+html[data-theme='dark'] .drawer__highlight p,
+html[data-theme='dark'] .footer-about p,
+html[data-theme='dark'] .footer-link,
+html[data-theme='dark'] .footer-contact-item,
+html[data-theme='dark'] .footer-bottom,
+html[data-theme='dark'] .footer-bottom__note,
+html[data-theme='dark'] .command-deck__heading > div,
+html[data-theme='dark'] .command-deck__chart-labels,
+html[data-theme='dark'] .command-deck__stats > div,
+html[data-theme='dark'] .command-deck__stats strong small,
+html[data-theme='dark'] .command-deck__footer,
+html[data-theme='dark'] .tech-console__head,
+html[data-theme='dark'] .tech-console__title,
+html[data-theme='dark'] .tech-console__cards span {
+  color: #aab6c4;
+}
+
+html[data-theme='dark'] .form-control,
+html[data-theme='dark'] .form-control::placeholder,
+html[data-theme='dark'] select.form-control option {
+  color: #f5f2eb;
+}
+
+html[data-theme='dark'] .form-control::placeholder {
+  color: #8795a4;
+}
