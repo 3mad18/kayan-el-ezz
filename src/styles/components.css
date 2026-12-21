@@ -369,9 +369,9 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  background: linear-gradient(145deg, rgba(223, 193, 141, 0.1), rgba(13, 19, 34, 0.9));
-  border: 1px solid var(--border-gold);
-  color: var(--gold-400);
+  background: linear-gradient(145deg, rgba(121, 189, 210, 0.13), rgba(13, 19, 34, 0.92));
+  border: 1px solid rgba(121, 189, 210, 0.32);
+  color: var(--sky-accent);
   box-shadow: inset 0 1px 0 rgba(255, 244, 219, 0.12);
   transition:
     transform var(--duration-base) var(--ease-luxury),
@@ -417,7 +417,7 @@
   top: 0;
   inset-inline: 0;
   height: 1px;
-  background: linear-gradient(to left, transparent, rgba(223, 193, 141, 0.5), transparent);
+  background: linear-gradient(to left, transparent, rgba(121, 189, 210, 0.58), transparent);
   opacity: 0;
   transition: opacity var(--duration-base) var(--ease-luxury);
 }

@@ -78,6 +78,14 @@
   gap: clamp(1.5rem, 3vh, 2.4rem);
 }
 
+.hero__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5.5rem);
+  flex: 1;
+}
+
 .hero__content {
   max-width: 650px;
   padding-top: clamp(0.4rem, 1.8vh, 1.35rem);
@@ -172,6 +180,185 @@
 
 .sector-chip:hover {
   color: var(--gold-200);
+}
+
+/* Connected Digital System Visual */
+.hero-system {
+  position: relative;
+  min-height: 470px;
+  border: 1px solid rgba(121, 189, 210, 0.22);
+  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(rgba(121, 189, 210, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(121, 189, 210, 0.045) 1px, transparent 1px),
+    linear-gradient(145deg, rgba(9, 17, 30, 0.94), rgba(5, 10, 18, 0.82));
+  background-size: 36px 36px, 36px 36px, auto;
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+
+.hero-system::before {
+  content: '';
+  position: absolute;
+  inset: 72px 28px 92px;
+  border-radius: 50%;
+  border: 1px solid rgba(121, 189, 210, 0.12);
+  box-shadow: 0 0 80px rgba(121, 189, 210, 0.06);
+}
+
+.hero-system__head {
+  position: relative;
+  z-index: 3;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 1.25rem;
+  border-bottom: 1px solid rgba(121, 189, 210, 0.12);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.hero-system__head > div {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.hero-system__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #68d3a1;
+  box-shadow: 0 0 14px rgba(104, 211, 161, 0.8);
+}
+
+.hero-system__live {
+  color: #68d3a1;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+
+.hero-system__grid {
+  position: absolute;
+  inset: 58px 0 82px;
+}
+
+.hero-system__core {
+  position: absolute;
+  z-index: 3;
+  right: 50%;
+  top: 50%;
+  width: 82px;
+  height: 82px;
+  transform: translate(50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(223, 193, 141, 0.22), rgba(121, 189, 210, 0.12));
+  border: 1px solid rgba(223, 193, 141, 0.5);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.38), 0 0 28px rgba(223, 193, 141, 0.09);
+  color: var(--gold-200);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.hero-system__core i {
+  position: absolute;
+  inset: -8px;
+  border-radius: 28px;
+  border: 1px solid rgba(121, 189, 210, 0.14);
+  animation: system-pulse 3.2s ease-in-out infinite;
+}
+
+.hero-system__node {
+  position: absolute;
+  z-index: 2;
+  width: 134px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.72rem;
+  border: 1px solid rgba(121, 189, 210, 0.18);
+  border-radius: var(--radius-md);
+  background: rgba(10, 17, 29, 0.9);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-primary);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.hero-system__node svg {
+  width: 25px;
+  height: 25px;
+  color: var(--sky-accent);
+  flex-shrink: 0;
+}
+
+.hero-system__node--1 { right: 7%; top: 13%; }
+.hero-system__node--2 { left: 7%; top: 13%; }
+.hero-system__node--3 { right: 7%; bottom: 10%; }
+.hero-system__node--4 { left: 7%; bottom: 10%; }
+
+.hero-system__line {
+  position: absolute;
+  z-index: 1;
+  height: 1px;
+  width: 24%;
+  background: linear-gradient(90deg, rgba(121, 189, 210, 0.08), rgba(121, 189, 210, 0.52));
+  transform-origin: right;
+}
+
+.hero-system__line--1 { right: 24%; top: 27%; transform: rotate(26deg); }
+.hero-system__line--2 { left: 24%; top: 27%; transform: rotate(-26deg); }
+.hero-system__line--3 { right: 24%; bottom: 24%; transform: rotate(-26deg); }
+.hero-system__line--4 { left: 24%; bottom: 24%; transform: rotate(26deg); }
+
+.hero-system__metrics {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  bottom: 0;
+  height: 82px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(121, 189, 210, 0.12);
+}
+
+.hero-system__metrics div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  border-left: 1px solid rgba(121, 189, 210, 0.1);
+}
+
+.hero-system__metrics div:last-child {
+  border-left: none;
+}
+
+.hero-system__metrics strong {
+  color: var(--gold-300);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.hero-system__metrics span {
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+}
+
+@keyframes system-pulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.45; }
+  50% { transform: scale(1.08); opacity: 0.9; }
 }
 
 /* Signature Bottom 4-Pillar Glass Bar */
@@ -774,6 +961,14 @@
 }
 
 @media (max-width: 960px) {
+  .hero__main {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-system {
+    display: none;
+  }
+
   .hero__image {
     object-position: 22% center;
     opacity: 0.62;

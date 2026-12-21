@@ -16,11 +16,11 @@ export function Services({ onOpenService }: ServicesProps) {
         <Reveal className="section-header">
           <p className="eyebrow">خدماتنا</p>
           <h2 className="section-title" id="services-title">
-            خمسة مسارات رئيسية <span className="text-gold">متكاملة</span> لتطوير أعمالك
+            خمسة مسارات <span className="text-gold">ذكية ومتصلة</span> لتطوير أعمالك
           </h2>
           <p className="section-lead">
-            صممنا خدماتنا بعناية لتغطية احتياجات التشغيل والنمو في الشركات الحديثة، مع مرونة كاملة
-            في اختيار خدمة واحدة أو بناء منظومة عمل شاملة.
+            صممنا خدماتنا لتعمل كمنظومة مترابطة تجمع الطاقات البشرية والأدوات الرقمية، مع مرونة كاملة
+            في اختيار مسار واحد أو بناء تجربة تشغيل متكاملة.
           </p>
         </Reveal>
 
