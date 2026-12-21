@@ -2,16 +2,31 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { SITE_CONTENT, buildWhatsAppUrl } from '@/data/site-content';
-import { ArrowLeftIcon, BrandMark, CloseIcon, MenuIcon, WhatsAppIcon } from './Icons';
+import { ArrowLeftIcon, BrandMark, CloseIcon, MenuIcon, MoonIcon, SunIcon, WhatsAppIcon } from './Icons';
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState('home');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
   const waUrl = buildWhatsAppUrl();
   const desktopLinks = SITE_CONTENT.navLinks.filter((item) => item.id !== 'how-we-work');
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem('kayan-theme');
+    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+    setTheme(initialTheme);
+    document.documentElement.dataset.theme = initialTheme;
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    window.localStorage.setItem('kayan-theme', nextTheme);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -87,6 +102,15 @@ export function Header() {
           </nav>
 
           <div className="site-header__actions">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}
+              title={theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}
+            >
+              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+            </button>
             <a href="#contact" className="btn btn--primary btn--sm btn--header">
               <span>اطلب خدمتك الآن</span>
               <span className="btn__icon btn__arrow">
@@ -154,6 +178,15 @@ export function Header() {
           </div>
 
           <div className="mobile-menu__footer">
+            <button
+              type="button"
+              className="theme-toggle theme-toggle--mobile"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}
+            >
+              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+              <span>{theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}</span>
+            </button>
             <a href="#contact" className="btn btn--primary btn--full" onClick={() => setMenuOpen(false)}>
               <span>اطلب خدمتك الآن</span>
               <span className="btn__icon btn__arrow">
