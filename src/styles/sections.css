@@ -841,6 +841,7 @@
   max-width: 780px;
   margin-inline: auto;
   text-align: center;
+  padding-top: clamp(14px, 1.5vw, 24px);
 }
 
 .cta-section__title {
@@ -1661,6 +1662,7 @@
 
   .section-header {
     margin-bottom: 2.25rem;
+    padding-top: 12px;
   }
 
   #about,

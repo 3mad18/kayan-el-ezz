@@ -200,6 +200,7 @@ p {
 .section-header {
   max-width: 720px;
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(14px, 1.5vw, 24px);
 }
 
 .section-header--center {
