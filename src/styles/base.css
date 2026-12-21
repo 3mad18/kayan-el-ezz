@@ -290,3 +290,21 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Light Theme ---------- */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to left, rgba(25, 52, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(25, 52, 74, 0.035) 1px, transparent 1px);
+}
+
+.hairline-divider {
+  background: linear-gradient(
+    to left,
+    transparent,
+    rgba(25, 52, 74, 0.09) 20%,
+    rgba(176, 138, 73, 0.18) 50%,
+    rgba(25, 52, 74, 0.09) 80%,
+    transparent
+  );
+}

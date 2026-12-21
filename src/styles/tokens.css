@@ -5,34 +5,34 @@
 
 :root {
   /* Core Surfaces */
-  --bg-void: #050710;
-  --bg-canvas: #080b14;
-  --bg-band: #0a0e18;
-  --bg-elevated: #0d1322;
-  --bg-elevated-hover: #121a2e;
-  --bg-glass: rgba(11, 17, 30, 0.72);
-  --bg-glass-strong: rgba(7, 11, 20, 0.88);
-  --bg-tile: rgba(18, 25, 40, 0.82);
+  --bg-void: #f7f9fc;
+  --bg-canvas: #ffffff;
+  --bg-band: #eef3f7;
+  --bg-elevated: #ffffff;
+  --bg-elevated-hover: #f4f8fb;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --bg-glass-strong: rgba(255, 255, 255, 0.94);
+  --bg-tile: rgba(238, 244, 248, 0.92);
 
   /* Signature Champagne Gold Scale */
-  --gold-200: #f3e2be;
-  --gold-300: #ebd19f;
-  --gold-400: #dfc18d;
-  --gold-500: #c9a56b;
-  --gold-600: #a4814a;
-  --gold-soft: rgba(223, 193, 141, 0.1);
-  --gold-glow: rgba(223, 193, 141, 0.22);
+  --gold-200: #8a672d;
+  --gold-300: #9a7436;
+  --gold-400: #b08a49;
+  --gold-500: #c1a26e;
+  --gold-600: #806127;
+  --gold-soft: rgba(176, 138, 73, 0.10);
+  --gold-glow: rgba(176, 138, 73, 0.16);
 
   /* Digital & technical accent */
-  --sky-accent: #64d9ee;
-  --sky-soft: rgba(100, 217, 238, 0.09);
+  --sky-accent: #087fa3;
+  --sky-soft: rgba(8, 127, 163, 0.08);
 
   /* Ivory & Slate Ink Hierarchy */
-  --ink-primary: #f5f2eb;
-  --ink-secondary: #bcc3cf;
-  --ink-muted: #8892a4;
-  --ink-subtle: #647084;
-  --ink-on-gold: #0a0f18;
+  --ink-primary: #102033;
+  --ink-secondary: #4b5d70;
+  --ink-muted: #6e7d8c;
+  --ink-subtle: #96a1ad;
+  --ink-on-gold: #ffffff;
 
   /* Status Colors */
   --success: #58c492;
@@ -43,11 +43,11 @@
   --whatsapp-dark: #1ea853;
 
   /* Hairline Borders */
-  --border-subtle: rgba(245, 242, 235, 0.07);
-  --border-default: rgba(245, 242, 235, 0.12);
-  --border-strong: rgba(245, 242, 235, 0.22);
-  --border-gold: rgba(223, 193, 141, 0.28);
-  --border-gold-strong: rgba(223, 193, 141, 0.56);
+  --border-subtle: rgba(25, 52, 74, 0.07);
+  --border-default: rgba(25, 52, 74, 0.12);
+  --border-strong: rgba(25, 52, 74, 0.20);
+  --border-gold: rgba(176, 138, 73, 0.24);
+  --border-gold-strong: rgba(176, 138, 73, 0.44);
 
   /* Typography (Next.js Google Fonts) */
   --font-display: var(--font-alexandria), var(--font-ibm-plex-arabic), system-ui, sans-serif;
@@ -93,11 +93,11 @@
   --radius-pill: 999px;
 
   /* Elevation & Shadows */
-  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 18px 46px rgba(0, 0, 0, 0.42);
-  --shadow-lg: 0 30px 75px rgba(0, 0, 0, 0.58);
-  --shadow-gold: 0 10px 30px rgba(223, 193, 141, 0.24);
-  --shadow-gold-hover: 0 14px 36px rgba(223, 193, 141, 0.36);
+  --shadow-sm: 0 6px 18px rgba(27, 56, 79, 0.08);
+  --shadow-md: 0 18px 42px rgba(27, 56, 79, 0.10);
+  --shadow-lg: 0 30px 70px rgba(27, 56, 79, 0.14);
+  --shadow-gold: 0 10px 28px rgba(176, 138, 73, 0.16);
+  --shadow-gold-hover: 0 14px 34px rgba(176, 138, 73, 0.24);
 
   /* Motion */
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);

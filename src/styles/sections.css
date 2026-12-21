@@ -1517,3 +1517,249 @@
     display: none;
   }
 }
+
+/* ---------- Light Theme Sections ---------- */
+.hero {
+  background:
+    radial-gradient(circle at 76% 38%, rgba(8, 127, 163, 0.08), transparent 22rem),
+    #f7f9fc;
+}
+
+.hero__image {
+  background:
+    radial-gradient(circle at 20% 78%, rgba(8, 127, 163, 0.10), transparent 18rem),
+    linear-gradient(rgba(25, 52, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 52, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(145deg, #edf4f7 0%, #f8fafc 58%, #eef3f7 100%);
+  background-size: auto, 48px 48px, 48px 48px, auto;
+  mask-image: linear-gradient(to left, #000 0%, #000 78%, transparent 100%);
+}
+
+.hero__overlay {
+  background:
+    linear-gradient(to left, rgba(247, 249, 252, 0.08) 0%, rgba(247, 249, 252, 0.74) 52%, rgba(247, 249, 252, 0.96) 100%),
+    linear-gradient(to bottom, rgba(247, 249, 252, 0.10), transparent 55%, rgba(247, 249, 252, 0.76));
+}
+
+.hero__glow {
+  background: radial-gradient(circle, rgba(176, 138, 73, 0.10), transparent 68%);
+}
+
+.hero__title {
+  text-shadow: none;
+  color: #102033;
+}
+
+.hero__title-accent {
+  background: linear-gradient(100deg, #102033 0%, #087fa3 52%, #a1793d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.hero__desc,
+.hero__sectors-label,
+.sector-chip {
+  color: #5a6b7b;
+}
+
+.hero__eyebrow {
+  background: rgba(8, 127, 163, 0.06);
+  border-color: rgba(8, 127, 163, 0.16);
+  color: #087fa3;
+}
+
+.hero__eyebrow-dot {
+  background: #087fa3;
+  box-shadow: 0 0 12px rgba(8, 127, 163, 0.5);
+}
+
+.sector-chip {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(25, 52, 74, 0.07);
+}
+
+.sector-chip svg {
+  color: #087fa3;
+}
+
+.sector-chip:hover {
+  border-color: rgba(8, 127, 163, 0.18);
+  background: #ffffff;
+  color: #087fa3;
+}
+
+.pillars-bar {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(25, 52, 74, 0.10);
+  box-shadow: 0 20px 50px rgba(27, 56, 79, 0.10), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.pillar-item:not(:last-child)::after {
+  background: linear-gradient(to bottom, transparent, rgba(25, 52, 74, 0.10), transparent);
+}
+
+.pillar-item:hover {
+  background: rgba(8, 127, 163, 0.035);
+}
+
+.pillar-item .icon-tile {
+  background: #edf5f8;
+  border-color: rgba(8, 127, 163, 0.14);
+}
+
+.command-deck,
+.tech-console {
+  border-color: rgba(25, 52, 74, 0.10);
+  background:
+    linear-gradient(rgba(25, 52, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 52, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(244, 248, 250, 0.98));
+  background-size: 36px 36px, 36px 36px, auto;
+  box-shadow: 0 34px 76px rgba(27, 56, 79, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.command-deck::after {
+  background: rgba(8, 127, 163, 0.08);
+}
+
+.command-deck__topbar,
+.tech-console__head,
+.command-deck__footer,
+.tech-console__rail,
+.tech-console__head {
+  border-color: rgba(25, 52, 74, 0.08);
+  color: #6d7d8d;
+}
+
+.command-deck__rail {
+  border-color: rgba(25, 52, 74, 0.08);
+  color: #91a0ad;
+}
+
+.command-deck__rail span.is-active {
+  color: #087fa3;
+  border-color: rgba(8, 127, 163, 0.16);
+  background: rgba(8, 127, 163, 0.07);
+}
+
+.command-deck__heading strong,
+.tech-console__title strong,
+.tech-console__cards strong {
+  color: #102033;
+}
+
+.command-deck__heading > div,
+.command-deck__chart-labels,
+.command-deck__stats > div,
+.command-deck__footer,
+.tech-console__cards span,
+.tech-console__title {
+  color: #70808f;
+}
+
+.command-deck__chart {
+  border-bottom-color: rgba(25, 52, 74, 0.08);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 50px, rgba(25, 52, 74, 0.04) 51px);
+}
+
+.command-deck__line,
+.tech-chart i {
+  stroke: #087fa3;
+  filter: none;
+}
+
+.command-deck__dot {
+  fill: #ffffff;
+  stroke: #087fa3;
+}
+
+.command-deck__stats i {
+  background: rgba(25, 52, 74, 0.07);
+}
+
+.command-deck__stats i b {
+  background: linear-gradient(to left, #087fa3, #b08a49);
+}
+
+.tech-console__cards div {
+  background: #f8fafc;
+  border-color: rgba(25, 52, 74, 0.08);
+  box-shadow: none;
+}
+
+.tech-chart {
+  border-bottom-color: rgba(25, 52, 74, 0.08);
+  background: linear-gradient(to top, rgba(8, 127, 163, 0.035), transparent);
+}
+
+.tech-chart i {
+  background: linear-gradient(to top, rgba(8, 127, 163, 0.12), rgba(8, 127, 163, 0.72));
+  box-shadow: none;
+}
+
+.about-pillar {
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(27, 56, 79, 0.06);
+}
+
+.about-pillar__title,
+.about-pillar__title svg {
+  color: #087fa3;
+}
+
+.about-visual__backdrop {
+  border-color: rgba(176, 138, 73, 0.12);
+  background: linear-gradient(145deg, rgba(176, 138, 73, 0.04), transparent);
+}
+
+.services-section {
+  background:
+    radial-gradient(circle at 15% 12%, rgba(176, 138, 73, 0.055), transparent 36%),
+    radial-gradient(circle at 88% 84%, rgba(8, 127, 163, 0.055), transparent 40%),
+    #ffffff;
+}
+
+.why-matrix {
+  background: #ffffff;
+  box-shadow: 0 18px 46px rgba(27, 56, 79, 0.08);
+}
+
+.why-item:hover {
+  background: rgba(8, 127, 163, 0.025);
+}
+
+.process-step__node {
+  background: #ffffff;
+  color: #087fa3;
+  box-shadow: 0 10px 28px rgba(27, 56, 79, 0.08);
+}
+
+.process-track::before {
+  background: linear-gradient(
+    to left,
+    rgba(176, 138, 73, 0.10),
+    rgba(176, 138, 73, 0.38) 25%,
+    rgba(176, 138, 73, 0.38) 75%,
+    rgba(176, 138, 73, 0.10)
+  );
+}
+
+.cta-section {
+  border-block-color: rgba(25, 52, 74, 0.09);
+}
+
+.cta-section__grid {
+  background:
+    radial-gradient(circle at 18% 50%, rgba(8, 127, 163, 0.10), transparent 24%),
+    radial-gradient(circle at 82% 40%, rgba(176, 138, 73, 0.08), transparent 22%),
+    linear-gradient(rgba(25, 52, 74, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 52, 74, 0.035) 1px, transparent 1px),
+    #eef3f7;
+  background-size: auto, auto, 48px 48px, 48px 48px, auto;
+}
+
+.cta-section__overlay {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.30) 0%, rgba(238, 243, 247, 0.88) 85%),
+    linear-gradient(to bottom, rgba(238, 243, 247, 0.55), rgba(238, 243, 247, 0.55));
+}
