@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Baloo_Bhaijaan_2 } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/components.css';
 import '@/styles/sections.css';
 import '@/styles/theme.css';
 
-const balooBhaijaan = Baloo_Bhaijaan_2({
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-baloo-bhaijaan',
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-ibm-plex-arabic',
   display: 'swap'
 });
 
@@ -70,7 +70,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={balooBhaijaan.variable}
+      className={ibmPlexArabic.variable}
     >
       <head>
         <script

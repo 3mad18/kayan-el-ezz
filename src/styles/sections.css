@@ -117,7 +117,7 @@
   font-weight: 600;
   line-height: 1.38;
   letter-spacing: 0;
-  word-spacing: 0.055em;
+  word-spacing: 0;
   color: var(--ink-primary);
   margin-bottom: var(--space-5);
   text-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
@@ -846,9 +846,9 @@
 .cta-section__title {
   font-size: var(--text-3xl);
   font-weight: 600;
-  line-height: 1.42;
+  line-height: 1.38;
   letter-spacing: 0;
-  word-spacing: 0.055em;
+  word-spacing: 0;
   margin-bottom: var(--space-5);
 }
 
@@ -1199,7 +1199,7 @@
   background: rgba(100, 217, 238, 0.055);
   color: #a7eafa;
   letter-spacing: 0;
-  word-spacing: 0.04em;
+  word-spacing: 0;
   backdrop-filter: blur(12px);
 }
 
@@ -1211,9 +1211,9 @@
 .hero__title {
   max-width: 680px;
   font-size: clamp(2.8rem, 5.2vw, 5.15rem);
-  line-height: 1.34;
+  line-height: 1.32;
   letter-spacing: 0;
-  word-spacing: 0.06em;
+  word-spacing: 0;
 }
 
 .hero__title-accent {
@@ -1226,8 +1226,8 @@
   max-width: 590px;
   color: #b9c3cf;
   font-size: 1.08rem;
-  line-height: 2;
-  word-spacing: 0.045em;
+  line-height: 1.95;
+  word-spacing: 0;
 }
 
 .btn--primary {

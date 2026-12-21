@@ -36,7 +36,7 @@
   font-weight: 700;
   color: var(--ink-primary);
   letter-spacing: 0;
-  word-spacing: 0.04em;
+  word-spacing: 0;
 }
 
 .brand__sub {
