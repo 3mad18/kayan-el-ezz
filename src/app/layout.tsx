@@ -1,22 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { Baloo_Bhaijaan_2 } from 'next/font/google';
 import '@/styles/tokens.css';
 import '@/styles/base.css';
 import '@/styles/components.css';
 import '@/styles/sections.css';
 import '@/styles/theme.css';
 
-const alexandria = Alexandria({
+const balooBhaijaan = Baloo_Bhaijaan_2({
   subsets: ['arabic', 'latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-alexandria',
-  display: 'swap'
-});
-
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-ibm-plex-arabic',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-baloo-bhaijaan',
   display: 'swap'
 });
 
@@ -77,7 +70,7 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${alexandria.variable} ${ibmPlexArabic.variable}`}
+      className={balooBhaijaan.variable}
     >
       <head>
         <script

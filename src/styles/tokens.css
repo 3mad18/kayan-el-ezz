@@ -50,8 +50,8 @@
   --border-gold-strong: rgba(176, 138, 73, 0.44);
 
   /* Typography (Next.js Google Fonts) */
-  --font-display: var(--font-alexandria), var(--font-ibm-plex-arabic), system-ui, sans-serif;
-  --font-body: var(--font-ibm-plex-arabic), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-baloo-bhaijaan), system-ui, sans-serif;
+  --font-body: var(--font-baloo-bhaijaan), system-ui, -apple-system, sans-serif;
 
   /* Fluid Type Scale */
   --text-xs: 0.75rem;
