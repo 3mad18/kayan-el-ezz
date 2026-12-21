@@ -9,14 +9,7 @@ export function CtaBanner() {
   return (
     <section className="cta-section" aria-labelledby="cta-title">
       <div className="cta-section__media" aria-hidden="true">
-        <img
-          src="/images/cta-horizon.jpg"
-          alt=""
-          width={1408}
-          height={792}
-          loading="lazy"
-          decoding="async"
-        />
+        <div className="cta-section__grid" />
         <div className="cta-section__overlay" />
       </div>
 
@@ -28,8 +21,8 @@ export function CtaBanner() {
           هل تبحث عن شريك يساعدك على <span className="text-gold-gradient">تطوير أعمالك؟</span>
         </h2>
         <p className="cta-section__desc">
-          دعنا نستمع إلى احتياجات مؤسستك ونصمم لك الحل الأنسب من خدمات التوظيف والمبيعات والهندسة
-          والتكنولوجيا بدقة واحترافية.
+          دعنا نستمع إلى احتياجات مؤسستك ونصمم لك حلًا رقميًا يناسب التوظيف والمبيعات والأتمتة
+          وتطوير الأنظمة بدقة واحترافية.
         </p>
         <div className="cta-section__actions">
           <a href="#contact" className="btn btn--primary btn--lg">

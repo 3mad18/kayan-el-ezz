@@ -27,15 +27,16 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://3mad18.github.io/kayan-el-ezz'),
-  title: 'كيان العز | حلول الأعمال والتوظيف والهندسة والتقنية',
+  title: 'كيان العز | حلول الأعمال الرقمية والتقنية',
   description:
-    'كيان العز تقدم منظومة أعمال ذكية تجمع التوظيف عن بُعد، المبيعات والتدريب، الهندسة والمكتب الفني، البرمجة والأتمتة، والدعم الفني لخدمة الشركات الحديثة.',
+    'كيان العز تقدم منظومة أعمال ذكية تجمع التوظيف عن بُعد، المبيعات والتدريب، البرمجة والأتمتة والأنظمة السحابية والدعم الفني للشركات الحديثة.',
   keywords: [
     'حلول أعمال',
     'التوظيف عن بعد',
     'حلول المبيعات والتدريب',
-    'المكتب الفني والهندسة',
+    'التحول الرقمي والأتمتة',
     'البرمجة والحلول التقنية',
+    'الأنظمة السحابية',
     'الدعم الفني',
     'خدمة العملاء',
     'كيان العز'
@@ -48,8 +49,8 @@ export const metadata: Metadata = {
     locale: 'ar_AR',
     title: 'كيان العز | منظومة أعمال ذكية تصنع نموًا مستدامًا',
     description:
-      'منظومة متكاملة من حلول التوظيف والمبيعات والهندسة والتكنولوجيا لنساعدك على تطوير أعمالك وتحقيق أهدافك بكفاءة واحترافية.',
-    images: [{ url: '/images/hero-architecture.jpg', width: 1408, height: 792 }]
+      'منظومة متكاملة من التوظيف والمبيعات والأتمتة والبرمجة والتقنية لتطوير الأعمال وتحقيق أهداف الشركات بكفاءة واحترافية.',
+    images: [{ url: '/images/favicon.svg', width: 512, height: 512 }]
   }
 };
 
@@ -58,7 +59,7 @@ const organizationSchema = {
   '@type': 'Organization',
   name: 'كيان العز - Kayan El-Ezz',
   description:
-    'شركة تقدم منظومة متكاملة من حلول التوظيف عن بُعد، المبيعات والتدريب، الحلول الهندسية والمكتب الفني، البرمجة والحلول التقنية، والدعم الفني وخدمة العملاء.',
+    'شركة تقدم منظومة متكاملة من حلول التوظيف عن بُعد، المبيعات والتدريب، التحول الرقمي والأتمتة، البرمجة والحلول التقنية والدعم الفني.',
   telephone: '+1-808-481-4483',
   address: {
     '@type': 'PostalAddress',
@@ -78,12 +79,6 @@ export default function RootLayout({
       className={`${alexandria.variable} ${ibmPlexArabic.variable}`}
     >
       <head>
-        <link
-          rel="preload"
-          as="image"
-          href="/images/hero-architecture.jpg"
-          fetchPriority="high"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}

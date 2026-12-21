@@ -20,7 +20,7 @@ export function About() {
               </strong>{' '}
               نؤمن بأن نمو الشركات يبدأ من تصميم عمليات واضحة وربط الكفاءات المناسبة بالأدوات الرقمية
               الصحيحة في الوقت المناسب. لذلك نعمل كشريك متكامل يجمع التوظيف الذكي، المبيعات،
-              المكتب الفني، البرمجيات، الأتمتة والدعم الفني تحت منظومة تشغيل واحدة.
+              البرمجيات، الأتمتة والأنظمة السحابية والدعم الفني تحت منظومة تشغيل واحدة.
             </p>
             <p className="about-content__text">
               نساعد الشركات والمؤسسات على تقليل أعباء التشغيل اليومية والحد من التعقيدات الإدارية
@@ -42,22 +42,41 @@ export function About() {
 
           <Reveal className="about-visual" delay={2}>
             <div className="about-visual__backdrop" aria-hidden="true" />
-            <figure className="about-frame">
-              <img
-                src="/images/about-executive.jpg"
-                alt="قاعة اجتماعات تنفيذية حديثة بتصميم فاخر وإضاءة دافئة"
-                width={1200}
-                height={900}
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption className="about-frame__caption">
-                <span className="about-frame__tag">رؤية تنفيذية متكاملة</span>
-                <span className="about-frame__label">
-                  نربط الكفاءات المتخصصة بالتقنية والهندسة لخدمة أهدافك
-                </span>
-              </figcaption>
-            </figure>
+            <div className="tech-console" role="img" aria-label="لوحة تشغيل تقنية ومؤشرات أداء رقمية">
+              <div className="tech-console__head">
+                <span>لوحة التحكم المركزية</span>
+                <span className="tech-console__status">متصل</span>
+              </div>
+              <div className="tech-console__body">
+                <div className="tech-console__rail">
+                  <span className="is-active" />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <div className="tech-console__content">
+                  <div className="tech-console__title">
+                    <span>أداء المنظومة</span>
+                    <strong>+28%</strong>
+                  </div>
+                  <div className="tech-chart" aria-hidden="true">
+                    <i style={{ height: '38%' }} />
+                    <i style={{ height: '52%' }} />
+                    <i style={{ height: '46%' }} />
+                    <i style={{ height: '68%' }} />
+                    <i style={{ height: '61%' }} />
+                    <i style={{ height: '84%' }} />
+                    <i style={{ height: '76%' }} />
+                  </div>
+                  <div className="tech-console__cards">
+                    <div><span>التشغيل الآلي</span><strong>92%</strong></div>
+                    <div><span>طلبات النظام</span><strong>1.2K</strong></div>
+                    <div><span>وقت الاستجابة</span><strong>0.8s</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </Reveal>
         </div>
       </div>

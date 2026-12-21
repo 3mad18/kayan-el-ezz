@@ -12,15 +12,7 @@ export function Hero({ onOpenService }: HeroProps) {
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="hero__media" aria-hidden="true">
-        <img
-          src="/images/hero-architecture.jpg"
-          alt=""
-          className="hero__image"
-          width={1408}
-          height={792}
-          decoding="async"
-          fetchPriority="high"
-        />
+        <div className="hero__image" />
         <div className="hero__overlay" />
         <div className="hero__glow" />
       </div>
@@ -39,7 +31,7 @@ export function Hero({ onOpenService }: HeroProps) {
             </h1>
 
             <p className="hero__desc">
-              ندمج الكوادر المتخصصة والأتمتة والحلول الهندسية والتقنية في منظومة واحدة، لتعمل شركتك
+              ندمج الكوادر المتخصصة والأتمتة والبرمجيات والأنظمة الرقمية في منظومة واحدة، لتعمل شركتك
               أسرع بوضوح وكفاءة قابلة للقياس.
             </p>
 
