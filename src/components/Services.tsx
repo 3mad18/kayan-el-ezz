@@ -18,8 +18,7 @@ export function Services({ onOpenService }: ServicesProps) {
             خمسة مسارات <span className="text-gold">ذكية ومتصلة</span> لتطوير أعمالك
           </h2>
           <p className="section-lead">
-            صممنا خدماتنا لتعمل كمنظومة مترابطة تجمع الطاقات البشرية والأدوات الرقمية، مع مرونة كاملة
-            في اختيار مسار واحد أو بناء تجربة تشغيل متكاملة.
+            حلول مترابطة تجمع الكفاءات والأدوات الرقمية لدعم نمو أعمالك.
           </p>
         </Reveal>
 
@@ -34,14 +33,6 @@ export function Services({ onOpenService }: ServicesProps) {
               </div>
               <h3 className="service-card__title">{service.title}</h3>
               <p className="service-card__desc">{service.shortDesc}</p>
-              <ul className="service-card__list" aria-label="أهم الخدمات الفرعية">
-                {service.subServices.map((item) => (
-                  <li key={item} className="service-card__item">
-                    <span className="service-card__dot" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
               <div className="service-card__footer">
                 <button
                   type="button"

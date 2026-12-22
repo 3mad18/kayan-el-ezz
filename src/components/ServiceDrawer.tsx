@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { SITE_CONTENT, buildWhatsAppUrl, type ServiceItem } from '@/data/site-content';
 import { ArrowLeftIcon, CloseIcon, DomainIcon, WhatsAppIcon } from './Icons';
+import { useContactSettings } from './ContactSettingsProvider';
 
 interface ServiceDrawerProps {
   service: ServiceItem | null;
@@ -13,6 +14,7 @@ interface ServiceDrawerProps {
 export function ServiceDrawer({ service, onClose, onOrderService }: ServiceDrawerProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const isOpen = Boolean(service);
+  const { settings } = useContactSettings();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -33,7 +35,7 @@ export function ServiceDrawer({ service, onClose, onOrderService }: ServiceDrawe
   }, [isOpen, onClose]);
 
   const waUrl = service
-    ? buildWhatsAppUrl(`السلام عليكم، أرغب في الاستفسار عن خدمة: ${service.title}`)
+    ? buildWhatsAppUrl(`السلام عليكم، أرغب في الاستفسار عن خدمة: ${service.title}`, settings)
     : null;
 
   return (

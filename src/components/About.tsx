@@ -12,20 +12,6 @@ export function About() {
             <h2 className="section-title about-title" id="about-title">
               شريك أعمال يجمع <span className="text-gold">الخبرة البشرية</span> والذكاء التشغيلي
             </h2>
-            <p className="about-content__text">
-              في{' '}
-              <strong style={{ color: 'var(--ink-primary)', fontWeight: 600 }}>
-                {SITE_CONTENT.brand.nameAr}
-              </strong>{' '}
-              نؤمن بأن نمو الشركات يبدأ من تصميم عمليات واضحة وربط الكفاءات المناسبة بالأدوات الرقمية
-              الصحيحة في الوقت المناسب. لذلك نعمل كشريك متكامل يجمع التوظيف الذكي، المبيعات،
-              البرمجيات، الأتمتة والأنظمة السحابية والدعم الفني تحت منظومة تشغيل واحدة.
-            </p>
-            <p className="about-content__text">
-              نساعد الشركات والمؤسسات على تقليل أعباء التشغيل اليومية والحد من التعقيدات الإدارية
-              والتقنية، لتتمكن قيادتك من التركيز على التوسع وبناء القيمة الحقيقية في سوق الأعمال.
-            </p>
-
             <div className="about-pillars">
               {SITE_CONTENT.aboutFocus.map((item) => (
                 <div key={item.title} className="about-pillar">

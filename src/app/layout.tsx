@@ -5,6 +5,7 @@ import '@/styles/base.css';
 import '@/styles/components.css';
 import '@/styles/sections.css';
 import '@/styles/theme.css';
+import { ContactSettingsProvider } from '@/components/ContactSettingsProvider';
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
@@ -71,14 +72,34 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       className={ibmPlexArabic.variable}
+      data-theme="dark"
+      suppressHydrationWarning
     >
       <head>
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+            let theme = 'dark';
+            try {
+              if (window.localStorage.getItem('kayan-theme') === 'light') {
+                theme = 'light';
+              }
+            } catch (error) {
+              console.warn('Unable to read the saved theme preference.', error);
+            }
+            document.documentElement.dataset.theme = theme;
+          })();`
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <ContactSettingsProvider>{children}</ContactSettingsProvider>
+      </body>
     </html>
   );
 }

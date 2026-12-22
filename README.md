@@ -34,3 +34,22 @@ npm run start
 - `src/components/` — مكونات React قابلة لإعادة الاستخدام (`Header`, `Hero`, `About`, `Services`, `ServiceDrawer`, `WhyUs`, `HowWeWork`, `CtaBanner`, `ContactSection`, `Footer`, `Toast`, `Reveal`, `Icons`).
 - `src/styles/` — نظام التصميم (`tokens.css`, `base.css`, `components.css`, `sections.css`).
 - `public/images/` — الصور المعمارية المخصصة والأيقونة (`favicon.svg`).
+
+## لوحة الإدارة واستقبال الطلبات
+
+لوحة المدير متاحة على `/admin` وغير مضافة إلى روابط الموقع، ولا يوجد فيها إنشاء حسابات. دخول المدير يعتمد على Supabase Auth وسياسات قاعدة البيانات؛ إخفاء الرابط وحده ليس حماية.
+
+1. أنشئ مشروعًا في Supabase وشغّل ملف `supabase/migrations/20261222160000_admin_dashboard.sql` من SQL Editor.
+2. من Authentication، أنشئ حساب المدير يدويًا وأوقف السماح بتسجيل المستخدمين الجدد. انسخ معرّف المستخدم UUID ثم أضفه في SQL Editor:
+   ```sql
+   insert into public.admin_users (user_id)
+   values ('UUID-OF-THE-ADMIN');
+   ```
+3. انسخ `.env.example` إلى `.env.local` وأضف رابط المشروع ومفتاح `anon`/publishable من إعدادات Supabase، ثم أعد تشغيل الموقع:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+   ```
+4. استخدم حساب المدير الذي أنشأته للدخول إلى `/admin`. اللوحة تعرض أحدث 100 طلب وتسمح بتغيير حالة الطلب وبيانات الدولة والهاتف وواتساب.
+
+مفتاح `anon` مخصص للواجهة العامة وتقيّده سياسات RLS الموجودة في ملف الترحيل. لا تضع مفتاح `service_role` في أي متغير يبدأ بـ `NEXT_PUBLIC_` أو في ملفات الواجهة؛ الطلبات لا يستطيع قراءتها أو تعديلها إلا المدير المدرج في `admin_users`.

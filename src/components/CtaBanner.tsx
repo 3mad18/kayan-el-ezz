@@ -1,10 +1,14 @@
+'use client';
+
 import React from 'react';
 import { buildWhatsAppUrl } from '@/data/site-content';
 import { ArrowLeftIcon, WhatsAppIcon } from './Icons';
 import { Reveal } from './Reveal';
+import { useContactSettings } from './ContactSettingsProvider';
 
 export function CtaBanner() {
-  const waUrl = buildWhatsAppUrl();
+  const { settings } = useContactSettings();
+  const waUrl = buildWhatsAppUrl(undefined, settings);
 
   return (
     <section className="cta-section" aria-labelledby="cta-title">

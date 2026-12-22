@@ -6,22 +6,20 @@ export function BrandMark({ idSuffix = 'main' }: { idSuffix?: string }) {
   return (
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
-        <linearGradient id={gradId} x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradId} x1="12" y1="10" x2="37" y2="38" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#80e1ff" />
           <stop offset="48%" stopColor="#4ca4cf" />
           <stop offset="100%" stopColor="#d9b66f" />
         </linearGradient>
       </defs>
-      <rect x="3" y="3" width="42" height="42" rx="13" fill="#09111d" stroke={`url(#${gradId})`} strokeWidth="1.2" />
-      <path d="M13 14V34M13 24L24 14M19 19.5L34 34" stroke={`url(#${gradId})`} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="34" cy="14" r="3" fill="#09111d" stroke="#80e1ff" strokeWidth="1.5" />
-      <path
-        d="M36 8H40.5M36 11H38.5"
-        stroke="#d9b66f"
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeOpacity="0.8"
-      />
+      <circle cx="24" cy="24" r="21" fill="#09111d" stroke="#80e1ff" strokeOpacity="0.32" />
+      <path d="M24 24 13.5 14.5M24 24 34.5 14.5M24 24 34.5 33.5M24 24 13.5 33.5" stroke={`url(#${gradId})`} strokeWidth="2.2" strokeLinecap="round" />
+      <path d="m24 18.5 5.5 5.5-5.5 5.5-5.5-5.5 5.5-5.5Z" fill="#09111d" stroke={`url(#${gradId})`} strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="13.5" cy="14.5" r="3.1" fill="#09111d" stroke="#80e1ff" strokeWidth="1.8" />
+      <circle cx="34.5" cy="14.5" r="3.1" fill="#09111d" stroke="#d9b66f" strokeWidth="1.8" />
+      <circle cx="34.5" cy="33.5" r="3.1" fill="#09111d" stroke="#4ca4cf" strokeWidth="1.8" />
+      <circle cx="13.5" cy="33.5" r="3.1" fill="#09111d" stroke="#80e1ff" strokeWidth="1.8" />
+      <circle cx="24" cy="24" r="1.35" fill="#d9b66f" />
     </svg>
   );
 }

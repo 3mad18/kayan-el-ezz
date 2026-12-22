@@ -3,13 +3,15 @@
 import React from 'react';
 import { SITE_CONTENT, buildWhatsAppUrl } from '@/data/site-content';
 import { BrandMark, MapPinIcon, PhoneIcon, WhatsAppIcon } from './Icons';
+import { useContactSettings } from './ContactSettingsProvider';
 
 interface FooterProps {
   onOpenService: (serviceId: string) => void;
 }
 
 export function Footer({ onOpenService }: FooterProps) {
-  const waUrl = buildWhatsAppUrl();
+  const { settings } = useContactSettings();
+  const waUrl = buildWhatsAppUrl(undefined, settings);
   const year = new Date().getFullYear();
 
   return (
@@ -61,14 +63,14 @@ export function Footer({ onOpenService }: FooterProps) {
             <div className="footer-contact-list">
               <div className="footer-contact-item">
                 <PhoneIcon />
-                <a href={SITE_CONTENT.contact.phoneHref} className="ltr-inline">
-                  {SITE_CONTENT.contact.phoneDisplay}
+                <a href={settings.phoneHref} className="ltr-inline">
+                  {settings.phoneDisplay}
                 </a>
               </div>
               <div className="footer-contact-item">
                 <MapPinIcon />
                 <span>
-                  {SITE_CONTENT.contact.countryCode} — {SITE_CONTENT.contact.countryAr}
+                  {settings.countryCode} — {settings.countryAr}
                 </span>
               </div>
               {waUrl && (

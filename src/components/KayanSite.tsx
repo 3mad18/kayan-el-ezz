@@ -2,19 +2,18 @@
 
 import React, { useCallback, useRef, useState } from 'react';
 import { SITE_CONTENT, type ServiceItem } from '@/data/site-content';
-import { Header } from './Header';
-import { Hero } from './Hero';
-import { About } from './About';
 import { Services } from './Services';
-import { WhyUs } from './WhyUs';
-import { HowWeWork } from './HowWeWork';
-import { CtaBanner } from './CtaBanner';
 import { ContactSection } from './ContactSection';
 import { Footer } from './Footer';
 import { ServiceDrawer } from './ServiceDrawer';
 import { Toast } from './Toast';
 
-export function KayanSite() {
+interface KayanSiteProps {
+  beforeServices: React.ReactNode;
+  afterServices: React.ReactNode;
+}
+
+export function KayanSite({ beforeServices, afterServices }: KayanSiteProps) {
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [preselectedService, setPreselectedService] = useState('');
   const [toast, setToast] = useState<{
@@ -54,9 +53,37 @@ export function KayanSite() {
       window.setTimeout(() => scrollToSection(id, false), 80);
     };
 
+    const sections = SITE_CONTENT.navLinks
+      .map((item) => document.getElementById(item.id))
+      .filter((section): section is HTMLElement => section !== null);
+    let scrollFrame = 0;
+
+    const handleScroll = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        if (!sections.length) return;
+
+        const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 76;
+        const activationLine = Math.max(headerHeight, window.innerHeight * 0.45);
+        let currentSection = sections[0];
+
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top > activationLine) break;
+          currentSection = section;
+        }
+
+        const hash = `#${currentSection.id}`;
+        if (window.location.hash !== hash && !(currentSection.id === 'home' && !window.location.hash)) {
+          window.history.replaceState(window.history.state, '', hash);
+        }
+      });
+    };
+
     handleHashNavigation();
     window.addEventListener('hashchange', handleHashNavigation);
     window.addEventListener('popstate', handleHashNavigation);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     const handleAnchorClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -72,6 +99,8 @@ export function KayanSite() {
     return () => {
       window.removeEventListener('hashchange', handleHashNavigation);
       window.removeEventListener('popstate', handleHashNavigation);
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       document.removeEventListener('click', handleAnchorClick);
     };
   }, [scrollToSection]);
@@ -101,19 +130,10 @@ export function KayanSite() {
 
   return (
     <>
-      <a href="#main-content" className="skip-link">
-        انتقل إلى المحتوى الرئيسي
-      </a>
-
-      <Header />
-
       <main id="main-content">
-        <Hero onOpenService={openService} />
-        <About />
+        {beforeServices}
         <Services onOpenService={openService} />
-        <WhyUs />
-        <HowWeWork />
-        <CtaBanner />
+        {afterServices}
         <ContactSection selectedService={preselectedService} onNotify={notify} />
       </main>
 

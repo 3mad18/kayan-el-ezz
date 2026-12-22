@@ -3,22 +3,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SITE_CONTENT, buildWhatsAppUrl } from '@/data/site-content';
 import { ArrowLeftIcon, BrandMark, CloseIcon, MenuIcon, MoonIcon, SunIcon, WhatsAppIcon } from './Icons';
+import { useContactSettings } from './ContactSettingsProvider';
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState('home');
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
 
-  const waUrl = buildWhatsAppUrl();
-  const desktopLinks = SITE_CONTENT.navLinks.filter((item) => item.id !== 'how-we-work');
+  const { settings } = useContactSettings();
+  const waUrl = buildWhatsAppUrl(undefined, settings);
+  const desktopLinks = SITE_CONTENT.navLinks;
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem('kayan-theme');
-    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
-    setTheme(initialTheme);
-    document.documentElement.dataset.theme = initialTheme;
+    setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   }, []);
 
   const toggleTheme = () => {
@@ -61,7 +60,7 @@ export function Header() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const ids = ['home', 'about', 'services', 'why-us', 'how-we-work', 'contact'];
+    const ids = ['home', 'about', 'services', 'why-us', 'contact'];
     const sections = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -83,8 +82,6 @@ export function Header() {
     return () => spy.disconnect();
   }, []);
 
-  const desktopActiveId = activeId === 'how-we-work' ? 'why-us' : activeId;
-
   return (
     <>
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`} role="banner">
@@ -104,7 +101,7 @@ export function Header() {
               <a
                 key={item.id}
                 href={item.href}
-                className={`site-nav__link ${desktopActiveId === item.id ? 'is-active' : ''}`}
+                className={`site-nav__link ${activeId === item.id ? 'is-active' : ''}`}
               >
                 {item.label}
               </a>
@@ -116,10 +113,15 @@ export function Header() {
               type="button"
               className="theme-toggle"
               onClick={toggleTheme}
-              aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}
-              title={theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}
+              aria-label="تبديل الوضع اللوني"
+              title="تبديل الوضع اللوني"
             >
-              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+              <span className="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">
+                <MoonIcon />
+              </span>
+              <span className="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">
+                <SunIcon />
+              </span>
             </button>
             <a href="#contact" className="btn btn--primary btn--sm btn--header">
               <span>اطلب خدمتك الآن</span>
@@ -192,9 +194,14 @@ export function Header() {
               type="button"
               className="theme-toggle theme-toggle--mobile"
               onClick={toggleTheme}
-              aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}
+              aria-label="تبديل الوضع اللوني"
             >
-              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+              <span className="theme-toggle__icon theme-toggle__icon--light" aria-hidden="true">
+                <MoonIcon />
+              </span>
+              <span className="theme-toggle__icon theme-toggle__icon--dark" aria-hidden="true">
+                <SunIcon />
+              </span>
               <span>{theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}</span>
             </button>
             <a href="#contact" className="btn btn--primary btn--full" onClick={() => setMenuOpen(false)}>

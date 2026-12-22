@@ -21,6 +21,15 @@ export interface NavLinkItem {
   href: string;
 }
 
+export interface ContactSettings {
+  phoneDisplay: string;
+  phoneHref: string;
+  countryAr: string;
+  countryCode: string;
+  whatsappNumber: string;
+  whatsappDefaultMsg: string;
+}
+
 export interface PillarItem {
   icon: IconName;
   title: string;
@@ -77,32 +86,8 @@ export const SITE_CONTENT = {
     { id: 'about', label: 'من نحن', href: '#about' },
     { id: 'services', label: 'خدماتنا', href: '#services' },
     { id: 'why-us', label: 'لماذا نحن؟', href: '#why-us' },
-    { id: 'how-we-work', label: 'آلية العمل', href: '#how-we-work' },
     { id: 'contact', label: 'تواصل معنا', href: '#contact' }
   ] satisfies NavLinkItem[],
-
-  heroPillars: [
-    {
-      icon: 'layers',
-      title: 'حلول أعمال متكاملة',
-      desc: 'منظومة واحدة تجمع التوظيف والمبيعات والأتمتة والتقنية.'
-    },
-    {
-      icon: 'globe',
-      title: 'خبرات وكوادر متخصصة',
-      desc: 'استقطاب وتجهيز كفاءات مؤهلة تلائم متطلبات كل قطاع.'
-    },
-    {
-      icon: 'shield',
-      title: 'مرونة وكفاءة تشغيلية',
-      desc: 'نماذج عمل مدروسة تخفف الأعباء وتخفض تكاليف التشغيل.'
-    },
-    {
-      icon: 'clock',
-      title: 'دعم واستجابة مستمرة',
-      desc: 'متابعة احترافية متواصلة على مدار الساعة لضمان الاستقرار.'
-    }
-  ] satisfies PillarItem[],
 
   aboutFocus: [
     {
@@ -133,8 +118,7 @@ export const SITE_CONTENT = {
       number: '01',
       icon: 'users',
       title: 'التوظيف عن بُعد',
-      shortDesc:
-        'استقطاب وتأهيل الكفاءات الرقمية والإدارية والبيعية للعمل عن بُعد، بمرونة عالية وتكلفة تشغيلية مدروسة.',
+      shortDesc: 'استقطاب وتأهيل كفاءات للعمل عن بُعد بمرونة وتكلفة مدروسة.',
       subServices: [
         'استقطاب وفرز المرشحين وفق معايير دقيقة',
         'توفير فرق عمل متكاملة أو كوادر فردية عن بُعد',
@@ -151,8 +135,7 @@ export const SITE_CONTENT = {
       number: '02',
       icon: 'chart',
       title: 'حلول المبيعات والتدريب',
-      shortDesc:
-        'تطوير قدرات فرق المبيعات وبناء عمليات بيع احترافية ترفع جودة التواصل مع العملاء وتحسن كفاءة الإغلاق واستدامة الإيرادات.',
+      shortDesc: 'تطوير فرق المبيعات وتحسين التواصل وكفاءة الإغلاق.',
       subServices: [
         'بناء وهيكلة فرق المبيعات وإدارة القنوات البيعية',
         'إعداد سيناريوهات البيع والتعامل مع اعتراضات العملاء',
@@ -169,8 +152,7 @@ export const SITE_CONTENT = {
       number: '03',
       icon: 'sliders',
       title: 'التحول الرقمي والأتمتة',
-      shortDesc:
-        'تبسيط العمليات اليدوية وربط الأنظمة والأدوات الرقمية لتشغيل أسرع، ودقة أعلى، وبيانات قابلة للقياس.',
+      shortDesc: 'أتمتة العمليات وربط الأنظمة لتشغيل أسرع وبيانات أدق.',
       subServices: [
         'تحليل وتشخيص سير العمل التشغيلي',
         'أتمتة المهام المتكررة وإدارة التنبيهات',
@@ -187,8 +169,7 @@ export const SITE_CONTENT = {
       number: '04',
       icon: 'code',
       title: 'البرمجة والحلول التقنية',
-      shortDesc:
-        'تصميم وتطوير المواقع والأنظمة الرقمية المخصصة لدعم التحول الرقمي للشركات، وتعزيز الحضور المؤسسي وأتمتة العمليات اليومية.',
+      shortDesc: 'تطوير مواقع وأنظمة رقمية تعزز حضور شركتك وتسهّل عملياتها.',
       subServices: [
         'تطوير المواقع الإلكترونية التعريفية والتسويقية للشركات',
         'بناء الأنظمة الإدارية وتطبيقات الويب المخصصة',
@@ -205,8 +186,7 @@ export const SITE_CONTENT = {
       number: '05',
       icon: 'headset',
       title: 'الدعم الفني وخدمة العملاء',
-      shortDesc:
-        'توفير فرق متخصصة لإدارة قنوات التواصل والدعم الفني على مدار الساعة، لضمان تجربة عملاء متميزة واستجابة سريعة تعزز الثقة والولاء.',
+      shortDesc: 'دعم فني وخدمة عملاء باستجابة سريعة ومتواصلة.',
       subServices: [
         'إدارة قنوات خدمة العملاء عبر الهاتف والبريد والمنصات الرقمية',
         'دعم فني متخصص لحل المشكلات ومتابعة التذاكر بدقة',
@@ -288,9 +268,12 @@ export const SITE_CONTENT = {
   ] satisfies WorkStepItem[]
 };
 
-export function buildWhatsAppUrl(message?: string): string | null {
-  const num = SITE_CONTENT.contact.whatsappNumber;
+export function buildWhatsAppUrl(
+  message?: string,
+  contact: ContactSettings = SITE_CONTENT.contact
+): string | null {
+  const num = contact.whatsappNumber;
   if (!num) return null;
-  const text = encodeURIComponent(message ?? SITE_CONTENT.contact.whatsappDefaultMsg);
+  const text = encodeURIComponent(message ?? contact.whatsappDefaultMsg);
   return `https://wa.me/${num}?text=${text}`;
 }

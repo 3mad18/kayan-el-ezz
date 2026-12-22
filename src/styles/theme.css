@@ -1,4 +1,5 @@
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --bg-void: #111827;
   --bg-canvas: #151e2d;
   --bg-band: #192436;
@@ -53,6 +54,16 @@ html[data-theme='dark'] p {
 .theme-toggle svg {
   width: 20px;
   height: 20px;
+}
+
+.theme-toggle__icon {
+  display: none;
+  line-height: 0;
+}
+
+html[data-theme='light'] .theme-toggle__icon--light,
+html[data-theme='dark'] .theme-toggle__icon--dark {
+  display: grid;
 }
 
 .theme-toggle:hover {
@@ -134,9 +145,7 @@ html[data-theme='dark'] .hero__title-accent {
   background-clip: text;
 }
 
-html[data-theme='dark'] .hero__desc,
-html[data-theme='dark'] .hero__sectors-label,
-html[data-theme='dark'] .sector-chip {
+html[data-theme='dark'] .hero__desc {
   color: #b9c3cf;
 }
 
@@ -144,39 +153,6 @@ html[data-theme='dark'] .hero__eyebrow {
   color: #a7eafa;
   background: rgba(100, 217, 238, 0.055);
   border-color: rgba(100, 217, 238, 0.18);
-}
-
-html[data-theme='dark'] .sector-chip {
-  background: rgba(255, 255, 255, 0.025);
-  border-color: transparent;
-}
-
-html[data-theme='dark'] .sector-chip:hover {
-  color: #82def0;
-  background: rgba(100, 217, 238, 0.06);
-  border-color: rgba(100, 217, 238, 0.16);
-}
-
-html[data-theme='dark'] .pillars-bar {
-  background: rgba(8, 12, 22, 0.88);
-  border-color: rgba(100, 217, 238, 0.12);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.38);
-}
-
-html[data-theme='dark'] .pillars-bar .pillar-item__title,
-html[data-theme='dark'] .pillars-bar h3 {
-  color: #f5f2eb;
-}
-
-html[data-theme='dark'] .pillars-bar p,
-html[data-theme='dark'] .pillar-item__desc {
-  color: #8892a4;
-}
-
-html[data-theme='dark'] .pillars-bar .icon-tile {
-  background: rgba(100, 217, 238, 0.08);
-  border-color: rgba(100, 217, 238, 0.18);
-  color: #64d9ee;
 }
 
 html[data-theme='dark'] .section--band {
@@ -304,7 +280,6 @@ html[data-theme='dark'] .footer-link:hover {
 
 /* ---------- Complete Dark Text Coverage ---------- */
 html[data-theme='dark'] .brand__name,
-html[data-theme='dark'] .pillar-item__title,
 html[data-theme='dark'] .service-card__title,
 html[data-theme='dark'] .about-pillar__title,
 html[data-theme='dark'] .why-item__title,
@@ -373,4 +348,221 @@ html[data-theme='dark'] select.form-control option {
 
 html[data-theme='dark'] .form-control::placeholder {
   color: #8795a4;
+}
+
+/* ---------- Light Theme Contact ---------- */
+html:not([data-theme='dark']) .contact-card,
+html:not([data-theme='dark']) .contact-form-panel {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(8, 127, 163, 0.045), transparent 14rem),
+    linear-gradient(155deg, #ffffff 0%, #f7fafc 100%);
+  border-color: rgba(25, 52, 74, 0.10);
+  box-shadow: 0 18px 46px rgba(27, 56, 79, 0.08);
+}
+
+html:not([data-theme='dark']) .contact-card:hover {
+  border-color: rgba(8, 127, 163, 0.24);
+  box-shadow: 0 20px 46px rgba(27, 56, 79, 0.11);
+}
+
+html:not([data-theme='dark']) .contact-card__label {
+  color: #087fa3;
+}
+
+html:not([data-theme='dark']) .btn--whatsapp {
+  background: rgba(37, 211, 102, 0.10);
+  color: #087a3a;
+  border-color: rgba(8, 122, 58, 0.26);
+}
+
+html:not([data-theme='dark']) .btn--whatsapp:hover {
+  background: #15803d;
+  border-color: #15803d;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(21, 128, 61, 0.2);
+}
+
+html[data-theme='dark'] .btn--whatsapp {
+  background: rgba(37, 211, 102, 0.12);
+  color: #79ec9e;
+  border-color: rgba(37, 211, 102, 0.36);
+}
+
+html[data-theme='dark'] .btn--whatsapp:hover {
+  background: rgba(37, 211, 102, 0.24);
+  border-color: rgba(37, 211, 102, 0.65);
+  color: #c9fadb;
+}
+
+html[data-theme='dark'] #about {
+  --section-blend-from: #111827;
+}
+
+html[data-theme='dark'] #services,
+html[data-theme='dark'] #how-we-work {
+  --section-blend-from: #192436;
+}
+
+html[data-theme='dark'] #why-us,
+html[data-theme='dark'] .cta-section {
+  --section-blend-from: #151e2d;
+}
+
+html[data-theme='dark'] #contact {
+  --section-blend-from: #111827;
+}
+
+html[data-theme='dark'] .site-footer {
+  --section-blend-from: #192436;
+}
+
+html[data-theme='dark'] {
+  --section-divider-start: rgba(100, 217, 238, 0.02);
+  --section-divider-mid: rgba(100, 217, 238, 0.32);
+  --section-divider-end: rgba(223, 193, 141, 0.2);
+  --section-divider-glow: rgba(100, 217, 238, 0.18);
+}
+
+html:not([data-theme='dark']) #about,
+html:not([data-theme='dark']) .cta-section {
+  --section-blend-from: #f7f9fc;
+}
+
+html:not([data-theme='dark']) #services,
+html:not([data-theme='dark']) #how-we-work,
+html:not([data-theme='dark']) .site-footer {
+  --section-blend-from: #eef3f7;
+}
+
+html:not([data-theme='dark']) #why-us {
+  --section-blend-from: #ffffff;
+}
+
+html:not([data-theme='dark']) #contact {
+  --section-blend-from: #f7f9fc;
+}
+
+html:not([data-theme='dark']) #about,
+html:not([data-theme='dark']) #services,
+html:not([data-theme='dark']) #why-us,
+html:not([data-theme='dark']) #how-we-work,
+html:not([data-theme='dark']) .cta-section,
+html:not([data-theme='dark']) #contact,
+html:not([data-theme='dark']) .site-footer {
+  --section-divider-start: rgba(8, 127, 163, 0.02);
+  --section-divider-mid: rgba(8, 127, 163, 0.24);
+  --section-divider-end: rgba(176, 138, 73, 0.18);
+  --section-divider-glow: rgba(8, 127, 163, 0.14);
+}
+
+main > section:not(.hero),
+.site-footer {
+  isolation: isolate;
+}
+
+.site-footer {
+  position: relative;
+}
+
+main > section:not(.hero)::before,
+.site-footer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(2.5rem, 5vw, 4.5rem);
+  background: linear-gradient(to bottom, var(--section-blend-from), transparent);
+  pointer-events: none;
+}
+
+main > section:not(.hero)::after,
+.site-footer::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--section-divider-start) 16%,
+    var(--section-divider-mid) 42%,
+    var(--section-divider-end) 58%,
+    var(--section-divider-start) 84%,
+    transparent
+  );
+  box-shadow: 0 0 14px var(--section-divider-glow);
+  pointer-events: none;
+}
+
+html[data-theme='dark'] .cta-section,
+html:not([data-theme='dark']) .cta-section {
+  border-top-color: transparent;
+}
+
+html[data-theme='dark'] .why-matrix {
+  border-color: rgba(100, 217, 238, 0.14);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(100, 217, 238, 0.065), transparent 38%),
+    linear-gradient(155deg, #202d40 0%, #182334 100%);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme='dark'] .why-item {
+  background: linear-gradient(145deg, rgba(100, 217, 238, 0.045), transparent 68%);
+}
+
+html[data-theme='dark'] .why-item:hover {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(100, 217, 238, 0.11), transparent 18rem),
+    linear-gradient(145deg, rgba(100, 217, 238, 0.055), transparent 68%);
+  box-shadow: inset 0 0 0 1px rgba(100, 217, 238, 0.15);
+}
+
+html[data-theme='dark'] .why-item__index {
+  border-color: rgba(100, 217, 238, 0.22);
+  background: rgba(100, 217, 238, 0.07);
+  color: #64d9ee;
+}
+
+html[data-theme='dark'] .why-item .icon-tile--sm {
+  background: linear-gradient(145deg, rgba(100, 217, 238, 0.17), rgba(100, 217, 238, 0.045));
+  border-color: rgba(100, 217, 238, 0.27);
+  color: #64d9ee;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+html:not([data-theme='dark']) .why-matrix {
+  border-color: rgba(25, 52, 74, 0.12);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(8, 127, 163, 0.045), transparent 38%),
+    linear-gradient(155deg, #ffffff 0%, #f7fafc 100%);
+}
+
+html:not([data-theme='dark']) .why-item {
+  background: linear-gradient(145deg, rgba(8, 127, 163, 0.025), transparent 68%);
+}
+
+html:not([data-theme='dark']) .why-item:hover {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(8, 127, 163, 0.075), transparent 18rem),
+    linear-gradient(145deg, rgba(8, 127, 163, 0.04), transparent 68%);
+  box-shadow: inset 0 0 0 1px rgba(8, 127, 163, 0.12);
+}
+
+html:not([data-theme='dark']) .why-item__index {
+  border-color: rgba(8, 127, 163, 0.2);
+  background: rgba(8, 127, 163, 0.055);
+  color: #087fa3;
+}
+
+html:not([data-theme='dark']) .why-item .icon-tile--sm {
+  background: linear-gradient(145deg, rgba(8, 127, 163, 0.14), rgba(8, 127, 163, 0.035));
+  border-color: rgba(8, 127, 163, 0.22);
+  color: #087fa3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 8px 18px rgba(27, 56, 79, 0.08);
 }

@@ -1,14 +1,7 @@
-'use client';
-
 import React from 'react';
-import { SITE_CONTENT } from '@/data/site-content';
-import { ArrowLeftIcon, DomainIcon } from './Icons';
+import { ArrowLeftIcon } from './Icons';
 
-interface HeroProps {
-  onOpenService: (serviceId: string) => void;
-}
-
-export function Hero({ onOpenService }: HeroProps) {
+export function Hero() {
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="hero__media" aria-hidden="true">
@@ -50,22 +43,6 @@ export function Hero({ onOpenService }: HeroProps) {
               </a>
             </div>
 
-            <div className="hero__sectors" aria-label="قطاعات خدماتنا الرئيسية">
-              <p className="hero__sectors-label">منظومة رقمية متصلة، مدعومة بخبرة بشرية</p>
-              <div className="hero__sectors-list">
-                {SITE_CONTENT.services.map((service) => (
-                  <button
-                    key={service.id}
-                    type="button"
-                    className="sector-chip"
-                    onClick={() => onOpenService(service.id)}
-                  >
-                    <DomainIcon name={service.icon} />
-                    <span>{service.title}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           <div className="command-deck" aria-label="لوحة تشغيل ذكية">
@@ -143,19 +120,6 @@ export function Hero({ onOpenService }: HeroProps) {
           </div>
         </div>
 
-        <div className="pillars-bar" aria-label="مرتكزات العمل">
-          {SITE_CONTENT.heroPillars.map((pillar) => (
-            <div key={pillar.title} className="pillar-item">
-              <div className="icon-tile icon-tile--sm">
-                <DomainIcon name={pillar.icon} />
-              </div>
-              <div>
-                <h3 className="pillar-item__title">{pillar.title}</h3>
-                <p className="pillar-item__desc">{pillar.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

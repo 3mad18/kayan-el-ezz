@@ -11,6 +11,8 @@ import {
   WhatsAppIcon
 } from './Icons';
 import { Reveal } from './Reveal';
+import { useContactSettings } from './ContactSettingsProvider';
+import { getSupabaseBrowserClient } from '@/lib/supabase';
 
 interface FormValues {
   fullName: string;
@@ -39,8 +41,10 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const waUrl = buildWhatsAppUrl();
+  const { settings } = useContactSettings();
+  const waUrl = buildWhatsAppUrl(undefined, settings);
 
   useEffect(() => {
     if (!selectedService) return;
@@ -83,7 +87,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
     setErrors((prev) => ({ ...prev, [name]: validateField(name, values[name]) }));
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const keys: (keyof FormValues)[] = ['fullName', 'phone', 'email', 'serviceType', 'message'];
     const nextErrors: FormErrors = {};
@@ -106,8 +110,36 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
       return;
     }
 
-    setSubmitted(true);
-    onNotify('تم تجهيز طلبك بنجاح! يمكنك إرساله مباشرة عبر واتساب أيضاً.', 'success');
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      onNotify('تعذر استلام الطلب حاليًا. يرجى التواصل معنا عبر واتساب.', 'error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { error } = await supabase.from('contact_requests').insert({
+        full_name: values.fullName.trim(),
+        phone: values.phone.trim(),
+        email: values.email.trim(),
+        service_type: values.serviceType.trim(),
+        message: values.message.trim()
+      });
+
+      if (error) {
+        console.error('Failed to store a contact request.', error);
+        onNotify('تعذر حفظ الطلب الآن. يرجى المحاولة لاحقًا أو التواصل عبر واتساب.', 'error');
+        return;
+      }
+
+      setSubmitted(true);
+      onNotify('تم استلام طلبك بنجاح. يمكنك أيضًا إرساله عبر واتساب للمتابعة.', 'success');
+    } catch (error) {
+      console.error('Failed to store a contact request.', error);
+      onNotify('تعذر حفظ الطلب الآن. يرجى المحاولة لاحقًا أو التواصل عبر واتساب.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleReset() {
@@ -125,7 +157,8 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
       `البريد الإلكتروني: ${values.email.trim()}`,
       `الخدمة المطلوبة: ${values.serviceType.trim()}`,
       `الرسالة: ${values.message.trim()}`
-    ].join('\n')
+    ].join('\n'),
+    settings
   );
 
   return (
@@ -136,8 +169,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
             لنتحدث حول <span className="text-gold">متطلبات أعمالك</span>
           </h2>
           <p className="section-lead">
-            يسعد فريقنا بالرد على استفساراتك وتقديم التصور الأنسب للخدمة المطلوبة. يمكنك التواصل
-            مباشرة أو تعبئة النموذج التالي.
+            تواصل معنا مباشرة أو املأ النموذج وسنتابع طلبك.
           </p>
         </Reveal>
 
@@ -150,11 +182,11 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
               <div>
                 <p className="contact-card__label">رقم التواصل الدولي</p>
                 <p className="contact-card__value">
-                  <a href={SITE_CONTENT.contact.phoneHref} className="ltr-inline">
-                    {SITE_CONTENT.contact.phoneDisplay}
+                  <a href={settings.phoneHref} className="ltr-inline">
+                    {settings.phoneDisplay}
                   </a>
                 </p>
-                <p className="contact-card__note">متاح للاتصال المباشر والاستفسارات الدولية</p>
+                <p className="contact-card__note">اتصال مباشر واستفسارات دولية</p>
               </div>
             </div>
 
@@ -165,9 +197,9 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
               <div>
                 <p className="contact-card__label">الدولة</p>
                 <p className="contact-card__value">
-                  {SITE_CONTENT.contact.countryCode} — {SITE_CONTENT.contact.countryAr}
+                  {settings.countryCode} — {settings.countryAr}
                 </p>
-                <p className="contact-card__note">نخدم الشركات والعملاء عن بُعد بمرونة عالية</p>
+                <p className="contact-card__note">خدمات عن بُعد للشركات والعملاء</p>
               </div>
             </div>
 
@@ -178,14 +210,12 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
               <div>
                 <p className="contact-card__label">جاهزية الاستجابة</p>
                 <p className="contact-card__value">دعم ومتابعة مستمرة</p>
-                <p className="contact-card__note">
-                  تنظيم مرن لمواعيد الاجتماعات والتواصل بما يناسب منطقتك الزمنية
-                </p>
+                <p className="contact-card__note">تنسيق يناسب منطقتك الزمنية</p>
               </div>
             </div>
 
             <div className="contact-quick-actions">
-              <a href={SITE_CONTENT.contact.phoneHref} className="btn btn--outline">
+              <a href={settings.phoneHref} className="btn btn--outline">
                 <span className="btn__icon">
                   <PhoneIcon />
                 </span>
@@ -210,7 +240,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
           <Reveal className="contact-form-panel" delay={2}>
             <div className="contact-form-panel__head">
               <h3>اطلب خدمتك أو استشارتك</h3>
-              <p>املأ البيانات التالية وسنجهز لك ملخص الطلب للتواصل السريع والمباشر.</p>
+              <p>املأ البيانات وسنتواصل معك مباشرة.</p>
             </div>
 
             {!submitted ? (
@@ -319,8 +349,13 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
                   </div>
 
                   <div className="form-group form-group--full">
-                    <button type="submit" className="btn btn--primary btn--lg btn--full">
-                      <span>إرسال الطلب</span>
+                    <button
+                      type="submit"
+                      className="btn btn--primary btn--lg btn--full"
+                      disabled={isSubmitting}
+                      aria-busy={isSubmitting}
+                    >
+                      <span>{isSubmitting ? 'جارٍ إرسال الطلب...' : 'إرسال الطلب'}</span>
                       <span className="btn__icon btn__arrow">
                         <ArrowLeftIcon />
                       </span>
