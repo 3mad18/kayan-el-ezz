@@ -12,16 +12,20 @@
 }
 
 .brand__mark {
-  width: 40px;
+  width: 62px;
   height: 40px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
 }
 
-.brand__mark svg {
-  width: 40px;
+.brand__mark img {
+  width: 62px;
   height: 40px;
+  max-width: none;
+  object-fit: contain;
 }
 
 .brand__text {
@@ -636,23 +640,23 @@
 }
 
 .drawer__highlight {
-  padding: var(--space-5);
+  padding: clamp(1.25rem, 2.2vw, 1.5rem);
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, rgba(223, 193, 141, 0.09), rgba(143, 180, 214, 0.04));
   border: 1px solid var(--border-gold);
 }
 
 .drawer__highlight-title {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--gold-300);
-  margin-bottom: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sky-accent);
+  margin-bottom: 0.55rem;
 }
 
 .drawer__highlight p {
-  font-size: 0.9rem;
-  line-height: 1.75;
-  color: var(--ink-secondary);
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--ink-primary);
 }
 
 .drawer__foot {
@@ -883,6 +887,13 @@ textarea.form-control {
   gap: var(--space-4);
 }
 
+.footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+}
+
 .footer-contact-item {
   display: flex;
   align-items: center;
@@ -981,8 +992,8 @@ textarea.form-control {
 }
 
 .brand__mark,
-.brand__mark svg {
-  width: 44px;
+.brand__mark img {
+  width: 68px;
   height: 44px;
 }
 
@@ -1099,7 +1110,7 @@ textarea.form-control {
   color: #087fa3;
 }
 
-.brand__mark svg {
+.brand__mark img {
   filter: drop-shadow(0 8px 14px rgba(39, 118, 145, 0.10));
 }
 

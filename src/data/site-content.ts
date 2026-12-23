@@ -28,6 +28,26 @@ export interface ContactSettings {
   countryCode: string;
   whatsappNumber: string;
   whatsappDefaultMsg: string;
+  socialLinks: SocialLinks;
+}
+
+export interface HeroContent {
+  eyebrow: string;
+  titleLine1: string;
+  titleLine2: string;
+  description: string;
+  servicesButtonLabel: string;
+  consultButtonLabel: string;
+}
+
+export interface EditableServiceContent extends ServiceItem {
+  visible: boolean;
+}
+
+export interface SocialLinks {
+  instagram: string;
+  linkedin: string;
+  facebook: string;
 }
 
 export interface PillarItem {
@@ -78,8 +98,19 @@ export const SITE_CONTENT = {
     // Leave empty ('') to hide WhatsApp links automatically
     whatsappNumber: '18084814483',
     whatsappDefaultMsg:
-      'السلام عليكم، أرغب في الاستفسار عن خدمات شركة كيان العز وطلب استشارة مناسبة لأعمالنا.'
+      'السلام عليكم، أرغب في الاستفسار عن خدمات شركة كيان العز وطلب استشارة مناسبة لأعمالنا.',
+    socialLinks: { instagram: '', linkedin: '', facebook: '' }
   },
+
+  hero: {
+    eyebrow: 'حلول أعمال مدعومة بالأنظمة والتقنية',
+    titleLine1: 'نبني منظومة عمل ذكية',
+    titleLine2: 'تصنع نموًا مستدامًا',
+    description:
+      'ندمج الكوادر المتخصصة والأتمتة والبرمجيات والأنظمة الرقمية في منظومة واحدة، لتعمل شركتك أسرع بوضوح وكفاءة قابلة للقياس.',
+    servicesButtonLabel: 'استكشف الخدمات',
+    consultButtonLabel: 'احجز استشارة تقنية'
+  } satisfies HeroContent,
 
   navLinks: [
     { id: 'home', label: 'الرئيسية', href: '#home' },

@@ -1,21 +1,25 @@
 'use client';
 
 import React from 'react';
-import { SITE_CONTENT } from '@/data/site-content';
 import { ArrowLeftIcon, DomainIcon } from './Icons';
 import { Reveal } from './Reveal';
+import { useContactSettings } from './ContactSettingsProvider';
 
 interface ServicesProps {
   onOpenService: (serviceId: string) => void;
 }
 
 export function Services({ onOpenService }: ServicesProps) {
+  const { siteContent } = useContactSettings();
+  const services = siteContent.services.filter((service) => service.visible);
+  const serviceCount = new Intl.NumberFormat('ar-EG').format(services.length);
+
   return (
     <section className="section services-section" id="services" aria-labelledby="services-title">
       <div className="container">
         <Reveal className="section-header">
           <h2 className="section-title" id="services-title">
-            خمسة مسارات <span className="text-gold">ذكية ومتصلة</span> لتطوير أعمالك
+            {serviceCount} مسارات <span className="text-gold">ذكية ومتصلة</span> لتطوير أعمالك
           </h2>
           <p className="section-lead">
             حلول مترابطة تجمع الكفاءات والأدوات الرقمية لدعم نمو أعمالك.
@@ -23,7 +27,7 @@ export function Services({ onOpenService }: ServicesProps) {
         </Reveal>
 
         <div className="services-grid">
-          {SITE_CONTENT.services.map((service) => (
+          {services.map((service) => (
             <article key={service.id} className="service-card">
               <div className="service-card__top">
                 <div className="icon-tile">

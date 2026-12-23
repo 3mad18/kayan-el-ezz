@@ -10,9 +10,14 @@ interface FooterProps {
 }
 
 export function Footer({ onOpenService }: FooterProps) {
-  const { settings } = useContactSettings();
+  const { settings, siteContent } = useContactSettings();
   const waUrl = buildWhatsAppUrl(undefined, settings);
   const year = new Date().getFullYear();
+  const socialLinks = [
+    { label: 'إنستغرام', href: siteContent.socialLinks.instagram },
+    { label: 'لينكدإن', href: siteContent.socialLinks.linkedin },
+    { label: 'فيسبوك', href: siteContent.socialLinks.facebook }
+  ].filter((link) => link.href);
 
   return (
     <footer className="site-footer" role="contentinfo">
@@ -45,7 +50,7 @@ export function Footer({ onOpenService }: FooterProps) {
           <div>
             <h3 className="footer-heading">خدماتنا</h3>
             <div className="footer-links">
-              {SITE_CONTENT.services.map((service) => (
+              {siteContent.services.filter((service) => service.visible).map((service) => (
                 <button
                   key={service.id}
                   type="button"
@@ -82,6 +87,15 @@ export function Footer({ onOpenService }: FooterProps) {
                 </div>
               )}
             </div>
+            {socialLinks.length > 0 && (
+              <div className="footer-social-links" aria-label="روابط التواصل الاجتماعي">
+                {socialLinks.map((link) => (
+                  <a key={link.label} className="footer-link" href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

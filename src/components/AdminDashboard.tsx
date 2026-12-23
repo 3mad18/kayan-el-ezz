@@ -1,19 +1,22 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { SITE_CONTENT, type EditableServiceContent, type HeroContent, type SocialLinks } from '@/data/site-content';
 import { getSupabaseBrowserClient, getSupabaseConfigurationError } from '@/lib/supabase';
 import { useContactSettings } from './ContactSettingsProvider';
 
 type RequestStatus = 'new' | 'contacted' | 'completed';
 type RequestFilter = 'all' | RequestStatus;
+type DashboardTab = 'requests' | 'settings' | 'content';
 type AdminAccess = 'checking' | 'allowed' | 'denied';
 
 interface ContactRequest {
   id: string;
   full_name: string;
   phone: string;
-  email: string;
+  email: string | null;
+  country: string | null;
   service_type: string;
   message: string;
   status: RequestStatus;
@@ -26,7 +29,30 @@ interface SettingsForm {
   phoneDisplay: string;
   phoneNumber: string;
   whatsappNumber: string;
+  whatsappDefaultMessage: string;
+  socialLinks: SocialLinks;
 }
+
+interface ContentForm {
+  hero: HeroContent;
+  services: EditableServiceContent[];
+}
+
+interface NewServiceForm {
+  title: string;
+  shortDesc: string;
+  fullOverview: string;
+  impact: string;
+}
+
+type EditableServiceField = 'title' | 'shortDesc' | 'fullOverview' | 'impact';
+
+const EMPTY_NEW_SERVICE: NewServiceForm = {
+  title: '',
+  shortDesc: '',
+  fullOverview: '',
+  impact: ''
+};
 
 const STATUS_LABELS: Record<RequestStatus, string> = {
   new: 'جديد',
@@ -51,34 +77,145 @@ function getSettingsForm(settings: ReturnType<typeof useContactSettings>['settin
     countryCode: settings.countryCode,
     phoneDisplay: settings.phoneDisplay,
     phoneNumber: settings.phoneHref.replace(/^tel:/, ''),
-    whatsappNumber: settings.whatsappNumber
+    whatsappNumber: settings.whatsappNumber,
+    whatsappDefaultMessage: settings.whatsappDefaultMsg,
+    socialLinks: { ...settings.socialLinks }
   };
+}
+
+function getContentForm(
+  siteContent: ReturnType<typeof useContactSettings>['siteContent'],
+  settings: ReturnType<typeof useContactSettings>['settings']
+): ContentForm {
+  return {
+    hero: { ...siteContent.hero },
+    services: siteContent.services.map((service) => ({ ...service }))
+  };
+}
+
+function getAdminAuthEmail(username: string) {
+  return `${username.trim().toLowerCase()}@kayan-el-ezz.local`;
+}
+
+function escapeCsvCell(value: string) {
+  const safeValue = /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safeValue.replace(/"/g, '""')}"`;
+}
+
+function exportRequestsCsv(requests: ContactRequest[]) {
+  const rows = [
+    ['الاسم', 'الهاتف', 'البريد الإلكتروني', 'الدولة', 'الخدمة', 'الرسالة', 'الحالة', 'تاريخ الطلب'],
+    ...requests.map((request) => [
+      request.full_name,
+      request.phone,
+      request.email ?? '',
+      request.country ?? '',
+      request.service_type,
+      request.message,
+      STATUS_LABELS[request.status],
+      new Date(request.created_at).toLocaleString('ar-EG')
+    ])
+  ];
+  const csv = `\uFEFF${rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n')}`;
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `kayan-requests-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function AdminDashboard() {
   const supabase = getSupabaseBrowserClient();
-  const { settings, status: settingsStatus, error: settingsError, refreshSettings } = useContactSettings();
+  const {
+    settings,
+    siteContent,
+    siteContentReady,
+    siteContentError,
+    status: settingsStatus,
+    error: settingsError,
+    refreshSettings
+  } = useContactSettings();
 
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [adminAccess, setAdminAccess] = useState<AdminAccess>('checking');
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   const [requests, setRequests] = useState<ContactRequest[]>([]);
   const [requestFilter, setRequestFilter] = useState<RequestFilter>('all');
+  const [requestSearch, setRequestSearch] = useState('');
+  const [newRequestAlert, setNewRequestAlert] = useState(0);
   const [requestsLoading, setRequestsLoading] = useState(false);
   const [requestsError, setRequestsError] = useState('');
+  const requestIdsRef = useRef<Set<string> | null>(null);
+  const requestsLoadingRef = useRef(false);
   const [settingsForm, setSettingsForm] = useState<SettingsForm>(() => getSettingsForm(settings));
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsMessage, setSettingsMessage] = useState('');
   const [settingsSaveError, setSettingsSaveError] = useState('');
+  const [contentForm, setContentForm] = useState<ContentForm>(() => getContentForm(siteContent, settings));
+  const [contentSaving, setContentSaving] = useState(false);
+  const [contentMessage, setContentMessage] = useState('');
+  const [contentSaveError, setContentSaveError] = useState('');
+  const [newServiceForm, setNewServiceForm] = useState<NewServiceForm>(EMPTY_NEW_SERVICE);
+  const [selectedServiceId, setSelectedServiceId] = useState(() => siteContent.services[0]?.id ?? '');
+  const [serviceDetailsOpen, setServiceDetailsOpen] = useState(false);
+  const [newServiceFormOpen, setNewServiceFormOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<DashboardTab>('requests');
+
+  const TAB_ORDER: DashboardTab[] = ['requests', 'settings', 'content'];
+
+  function selectTab(tab: DashboardTab) {
+    setActiveTab(tab);
+    window.history.replaceState(null, '', `#${tab}`);
+  }
+
+  function handleTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, tab: DashboardTab) {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const index = TAB_ORDER.indexOf(tab);
+    const nextTab = event.key === 'ArrowRight'
+      ? TAB_ORDER[(index + 1) % TAB_ORDER.length]
+      : event.key === 'ArrowLeft'
+        ? TAB_ORDER[(index - 1 + TAB_ORDER.length) % TAB_ORDER.length]
+        : event.key === 'Home'
+          ? TAB_ORDER[0]
+          : TAB_ORDER[TAB_ORDER.length - 1];
+    selectTab(nextTab);
+    document.getElementById(`admin-tab-${nextTab}`)?.focus();
+  }
+
+  useEffect(() => {
+    const tabFromHash = window.location.hash.replace('#', '') as DashboardTab;
+    if (TAB_ORDER.includes(tabFromHash)) setActiveTab(tabFromHash);
+
+    const syncTabFromHash = () => {
+      const tabFromHash = window.location.hash.replace('#', '') as DashboardTab;
+      if (TAB_ORDER.includes(tabFromHash)) setActiveTab(tabFromHash);
+    };
+    window.addEventListener('hashchange', syncTabFromHash);
+    return () => window.removeEventListener('hashchange', syncTabFromHash);
+  }, []);
 
   useEffect(() => {
     setSettingsForm(getSettingsForm(settings));
-  }, [settings]);
+    setContentForm(getContentForm(siteContent, settings));
+    setSelectedServiceId((current) =>
+      siteContent.services.some((service) => service.id === current)
+        ? current
+        : siteContent.services[0]?.id ?? ''
+    );
+  }, [settings, siteContent]);
+
+  const selectedService = contentForm.services.find((service) => service.id === selectedServiceId)
+    ?? contentForm.services[0]
+    ?? null;
 
   useEffect(() => {
     if (!supabase) {
@@ -159,25 +296,36 @@ export function AdminDashboard() {
     };
   }, [session, supabase]);
 
-  const loadRequests = useCallback(async () => {
-    if (!supabase) return;
-    setRequestsLoading(true);
+  const loadRequests = useCallback(async (background = false) => {
+    if (!supabase || requestsLoadingRef.current) return;
+    requestsLoadingRef.current = true;
+    if (!background) setRequestsLoading(true);
     setRequestsError('');
 
     try {
       const { data, error } = await supabase
         .from('contact_requests')
-        .select('id, full_name, phone, email, service_type, message, status, created_at')
+        .select('id, full_name, phone, email, country, service_type, message, status, created_at')
         .order('created_at', { ascending: false })
         .limit(100);
 
       if (error) throw error;
-      setRequests((data ?? []) as ContactRequest[]);
+      const nextRequests = (data ?? []) as ContactRequest[];
+      const previousIds = requestIdsRef.current;
+      if (previousIds) {
+        const addedNewRequests = nextRequests.filter(
+          (request) => request.status === 'new' && !previousIds.has(request.id)
+        ).length;
+        if (addedNewRequests > 0) setNewRequestAlert((count) => count + addedNewRequests);
+      }
+      requestIdsRef.current = new Set(nextRequests.map((request) => request.id));
+      setRequests(nextRequests);
     } catch (error) {
       console.error('Failed to load contact requests.', error);
       setRequestsError('تعذر تحميل الطلبات. تحقق من اتصال Supabase وصلاحيات المدير.');
     } finally {
-      setRequestsLoading(false);
+      requestsLoadingRef.current = false;
+      if (!background) setRequestsLoading(false);
     }
   }, [supabase]);
 
@@ -185,21 +333,53 @@ export function AdminDashboard() {
     if (adminAccess === 'allowed') void loadRequests();
   }, [adminAccess, loadRequests]);
 
+  useEffect(() => {
+    if (adminAccess !== 'allowed') return;
+
+    const refreshVisibleRequests = () => {
+      if (document.visibilityState === 'visible') void loadRequests(true);
+    };
+    const intervalId = window.setInterval(refreshVisibleRequests, 60_000);
+    document.addEventListener('visibilitychange', refreshVisibleRequests);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshVisibleRequests);
+    };
+  }, [adminAccess, loadRequests]);
+
   const visibleRequests = useMemo(
-    () => requests.filter((request) => requestFilter === 'all' || request.status === requestFilter),
-    [requests, requestFilter]
+    () => {
+      const query = requestSearch.trim().toLocaleLowerCase();
+      return requests.filter((request) => {
+        const matchesStatus = requestFilter === 'all' || request.status === requestFilter;
+        const matchesSearch = !query || [
+          request.full_name,
+          request.phone,
+          request.email ?? '',
+          request.country ?? '',
+          request.service_type,
+          request.message
+        ].some((value) => value.toLocaleLowerCase().includes(query));
+        return matchesStatus && matchesSearch;
+      });
+    },
+    [requests, requestFilter, requestSearch]
   );
   const newRequestsCount = requests.filter((request) => request.status === 'new').length;
 
   async function handleSignIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
+    if (!/^[A-Za-z0-9._-]{3,32}$/.test(username.trim())) {
+      setLoginError('يرجى إدخال اسم مستخدم صحيح بالحروف أو الأرقام.');
+      return;
+    }
 
     setIsSigningIn(true);
     setLoginError('');
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: getAdminAuthEmail(username),
         password
       });
 
@@ -208,7 +388,7 @@ export function AdminDashboard() {
       setPassword('');
     } catch (error) {
       console.error('Admin sign-in failed.', error);
-      setLoginError('تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.');
+      setLoginError('تعذر تسجيل الدخول. تحقق من اسم المستخدم وكلمة المرور.');
     } finally {
       setIsSigningIn(false);
     }
@@ -276,6 +456,22 @@ export function AdminDashboard() {
       setSettingsSaveError('رقم واتساب يجب أن يحتوي على 7 إلى 16 رقمًا مع رمز الدولة.');
       return;
     }
+    const whatsappDefaultMessage = settingsForm.whatsappDefaultMessage.trim();
+    if (whatsappDefaultMessage.length < 5 || whatsappDefaultMessage.length > 500) {
+      setSettingsSaveError('رسالة واتساب يجب أن تكون بين 5 و500 حرف.');
+      return;
+    }
+    for (const [platform, link] of Object.entries(settingsForm.socialLinks)) {
+      const trimmedLink = link.trim();
+      if (!trimmedLink) continue;
+      try {
+        if (new URL(trimmedLink).protocol !== 'https:') throw new Error('Invalid social URL');
+      } catch {
+        const platformName = platform === 'linkedin' ? 'لينكدإن' : platform === 'instagram' ? 'إنستغرام' : 'فيسبوك';
+        setSettingsSaveError(`أدخل رابط ${platformName} كاملًا ويبدأ بـ https://`);
+        return;
+      }
+    }
 
     setSettingsSaving(true);
     setSettingsMessage('');
@@ -288,7 +484,11 @@ export function AdminDashboard() {
           country_code: countryCode,
           phone_display: phoneDisplay,
           phone_number: phoneNumber,
-          whatsapp_number: whatsappNumber
+          whatsapp_number: whatsappNumber,
+          whatsapp_default_message: whatsappDefaultMessage,
+          social_links: Object.fromEntries(
+            Object.entries(settingsForm.socialLinks).map(([platform, link]) => [platform, link.trim()])
+          )
         })
         .eq('id', 1)
         .select('id')
@@ -308,6 +508,174 @@ export function AdminDashboard() {
       setSettingsSaveError('تعذر حفظ الإعدادات. تحقق من صلاحيات المدير وحاول مرة أخرى.');
     } finally {
       setSettingsSaving(false);
+    }
+  }
+
+  function updateHeroField(field: keyof HeroContent, value: string) {
+    setContentForm((current) => ({ ...current, hero: { ...current.hero, [field]: value } }));
+    setContentMessage('');
+    setContentSaveError('');
+  }
+
+  function updateServiceField(id: string, field: EditableServiceField, value: string) {
+    setContentForm((current) => ({
+      ...current,
+      services: current.services.map((service) => service.id === id ? { ...service, [field]: value } : service)
+    }));
+    setContentMessage('');
+    setContentSaveError('');
+  }
+
+  function updateServiceVisibility(id: string, visible: boolean) {
+    setContentForm((current) => ({
+      ...current,
+      services: current.services.map((service) => service.id === id ? { ...service, visible } : service)
+    }));
+    setContentMessage('');
+    setContentSaveError('');
+  }
+
+  function updateNewServiceField(field: keyof NewServiceForm, value: string) {
+    setNewServiceForm((current) => ({ ...current, [field]: value }));
+    setContentSaveError('');
+  }
+
+  function addService() {
+    const service = {
+      title: newServiceForm.title.trim(),
+      shortDesc: newServiceForm.shortDesc.trim(),
+      fullOverview: newServiceForm.fullOverview.trim(),
+      impact: newServiceForm.impact.trim()
+    };
+    if (!service.title || !service.shortDesc || !service.fullOverview || !service.impact) {
+      setContentSaveError('أكمل بيانات الخدمة الجديدة قبل إضافتها.');
+      return;
+    }
+
+    let id = `custom-${Date.now().toString(36)}`;
+    while (contentForm.services.some((item) => item.id === id)) id = `${id}-new`;
+    const nextNumber = Math.max(
+      0,
+      ...contentForm.services.map((item) => Number.parseInt(item.number, 10) || 0)
+    ) + 1;
+    setContentForm((current) => ({
+      ...current,
+      services: [...current.services, {
+        id,
+        number: String(nextNumber).padStart(2, '0'),
+        icon: 'layers' as const,
+        title: service.title,
+        shortDesc: service.shortDesc,
+        subServices: [],
+        fullOverview: service.fullOverview,
+        impact: service.impact,
+        visible: true
+      }]
+    }));
+    setSelectedServiceId(id);
+    setServiceDetailsOpen(true);
+    setNewServiceFormOpen(false);
+    setNewServiceForm(EMPTY_NEW_SERVICE);
+    setContentMessage('');
+    setContentSaveError('');
+  }
+
+  function removeService(id: string) {
+    const service = contentForm.services.find((item) => item.id === id);
+    if (!service) return;
+    if (contentForm.services.length === 1) {
+      setContentSaveError('أضف خدمة أخرى قبل إزالة الخدمة الوحيدة.');
+      return;
+    }
+    if (!window.confirm(`هل تريد إزالة خدمة «${service.title}»؟`)) return;
+    const nextSelectedService = contentForm.services.find((item) => item.id !== id);
+    setContentForm((current) => ({
+      ...current,
+      services: current.services.filter((item) => item.id !== id)
+    }));
+    if (selectedServiceId === id) {
+      setSelectedServiceId(nextSelectedService?.id ?? '');
+      setServiceDetailsOpen(false);
+    }
+    setContentMessage('');
+    setContentSaveError('');
+  }
+
+  function updateSettingsSocialLink(field: keyof SocialLinks, value: string) {
+    setSettingsForm((current) => ({
+      ...current,
+      socialLinks: { ...current.socialLinks, [field]: value }
+    }));
+    setSettingsMessage('');
+    setSettingsSaveError('');
+  }
+
+  async function saveContent(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+
+    const hero: HeroContent = {
+      eyebrow: contentForm.hero.eyebrow.trim(),
+      titleLine1: contentForm.hero.titleLine1.trim(),
+      titleLine2: contentForm.hero.titleLine2.trim(),
+      description: contentForm.hero.description.trim(),
+      servicesButtonLabel: contentForm.hero.servicesButtonLabel.trim(),
+      consultButtonLabel: contentForm.hero.consultButtonLabel.trim()
+    };
+    const visibleServices = contentForm.services.filter((service) => service.visible);
+    if (visibleServices.length === 0) {
+      setContentSaveError('أظهر خدمة واحدة على الأقل قبل الحفظ.');
+      return;
+    }
+    if (
+      !hero.eyebrow || !hero.titleLine1 || !hero.titleLine2 ||
+      hero.description.length < 20 || !hero.servicesButtonLabel || !hero.consultButtonLabel
+    ) {
+      setContentSaveError('أكمل نصوص الواجهة الرئيسية، ويجب ألا يقل الوصف عن 20 حرفًا.');
+      return;
+    }
+    if (contentForm.services.some((service) =>
+      !service.title.trim() || !service.shortDesc.trim() ||
+      !service.fullOverview.trim() || !service.impact.trim()
+    )) {
+      setContentSaveError('أكمل اسم ووصف كل خدمة ونص الأثر قبل الحفظ.');
+      return;
+    }
+
+    setContentSaving(true);
+    setContentMessage('');
+    setContentSaveError('');
+    try {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .update({
+          hero_content: hero,
+          service_content: contentForm.services.map(({ id, number, visible, title, shortDesc, fullOverview, impact }) => ({
+            id,
+            number,
+            visible,
+            title: title.trim(),
+            shortDesc: shortDesc.trim(),
+            fullOverview: fullOverview.trim(),
+            impact: impact.trim()
+          }))
+        })
+        .eq('id', 1)
+        .select('id')
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) throw new Error('No site content row was updated.');
+      if (!(await refreshSettings())) {
+        setContentSaveError('تم الحفظ، لكن تعذر تحديث القيم المعروضة. أعد تحميل الصفحة.');
+        return;
+      }
+      setContentMessage('تم حفظ محتوى الموقع وإظهاره للزوار.');
+    } catch (error) {
+      console.error('Failed to save editable site content.', error);
+      setContentSaveError('تعذر حفظ المحتوى. تأكد من تطبيق تحديث قاعدة البيانات ثم حاول مرة أخرى.');
+    } finally {
+      setContentSaving(false);
     }
   }
 
@@ -351,14 +719,14 @@ export function AdminDashboard() {
             <p className="admin-muted">لا يوجد تسجيل حسابات. استخدم حساب المدير الذي تم إعداده في Supabase.</p>
             <form className="admin-form" onSubmit={handleSignIn}>
               <label className="form-group">
-                <span className="form-label">البريد الإلكتروني</span>
+                <span className="form-label">اسم المستخدم</span>
                 <input
                   className="form-control"
-                  type="email"
+                  type="text"
                   autoComplete="username"
                   required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
                 />
               </label>
               <label className="form-group">
@@ -390,24 +758,114 @@ export function AdminDashboard() {
           <div>
             <p className="admin-eyebrow">إدارة الموقع</p>
             <h1 className="admin-heading">لوحة التحكم</h1>
-            <p className="admin-muted">الطلبات الواردة وبيانات التواصل العامة.</p>
+            <p className="admin-muted">نظرة سريعة على الطلبات الواردة وإعدادات الموقع.</p>
+          </div>
+          <div className="admin-header__brand" aria-label={`${SITE_CONTENT.brand.nameAr} — ${SITE_CONTENT.brand.nameEn}`}>
+            <img src="/images/kayan-logo-transparent.png" alt="" />
+            <span className="admin-header__brand-ar">{SITE_CONTENT.brand.nameAr}</span>
+            <span className="admin-header__brand-en">{SITE_CONTENT.brand.nameEn}</span>
           </div>
           <div className="admin-header__actions">
-            <a className="btn btn--outline btn--sm" href="/">عرض الموقع</a>
+            <a className="btn btn--outline btn--sm" href="/" target="_blank" rel="noopener noreferrer">
+              فتح الموقع
+            </a>
             <button className="btn btn--outline btn--sm" type="button" onClick={handleSignOut}>
               تسجيل الخروج
             </button>
           </div>
         </header>
 
+        <section className="admin-welcome">
+          <div>
+            <h2 className="admin-welcome__title">أهلاً ميدو</h2>
+            <p className="admin-welcome__text">
+              متابعة الطلبات الواردة وإدارة بيانات التواصل والمحتوى من مكان واحد.
+            </p>
+          </div>
+          <span className="admin-welcome__badge">
+            {newRequestsCount > 0 ? `${newRequestsCount} طلب جديد` : 'لا توجد طلبات جديدة'}
+          </span>
+        </section>
+
+        <div className="admin-stats" aria-label="ملخص الطلبات">
+          <div className="admin-stat">
+            <span className="admin-stat__label">طلبات جديدة</span>
+            <strong className="admin-stat__value">{newRequestsCount}</strong>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat__label">نتيجة البحث الحالية</span>
+            <strong className="admin-stat__value">{visibleRequests.length}</strong>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat__label">الطلبات المحفوظة</span>
+            <strong className="admin-stat__value">{requests.length}</strong>
+          </div>
+        </div>
+
         {settingsStatus !== 'ready' && (
           <p className="admin-notice" role="status">
             إعدادات التواصل لم تُحمّل بالكامل: {settingsError ?? 'جارٍ التحميل...'}
           </p>
         )}
+        {newRequestAlert > 0 && (
+          <div className="admin-success admin-new-requests" role="status">
+            وصل {newRequestAlert} طلب جديد منذ آخر تحديث.
+            <button type="button" className="admin-inline-button" onClick={() => setNewRequestAlert(0)}>
+              إخفاء
+            </button>
+          </div>
+        )}
 
-        <div className="admin-grid">
-          <section className="admin-panel" aria-labelledby="admin-requests-title">
+        <div className="admin-tabs" role="tablist" aria-label="أقسام لوحة التحكم">
+          <button
+            className={`admin-tab ${activeTab === 'requests' ? 'is-active' : ''}`}
+            id="admin-tab-requests"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'requests'}
+            aria-controls="admin-panel-requests"
+            tabIndex={activeTab === 'requests' ? 0 : -1}
+            onClick={() => selectTab('requests')}
+            onKeyDown={(event) => handleTabKeyDown(event, 'requests')}
+          >
+            الطلبات
+            <span className="admin-tab__count">{requests.length}</span>
+          </button>
+          <button
+            className={`admin-tab ${activeTab === 'settings' ? 'is-active' : ''}`}
+            id="admin-tab-settings"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'settings'}
+            aria-controls="admin-panel-settings"
+            tabIndex={activeTab === 'settings' ? 0 : -1}
+            onClick={() => selectTab('settings')}
+            onKeyDown={(event) => handleTabKeyDown(event, 'settings')}
+          >
+            المعلومات العامة
+          </button>
+          <button
+            className={`admin-tab ${activeTab === 'content' ? 'is-active' : ''}`}
+            id="admin-tab-content"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'content'}
+            aria-controls="admin-panel-content"
+            tabIndex={activeTab === 'content' ? 0 : -1}
+            onClick={() => selectTab('content')}
+            onKeyDown={(event) => handleTabKeyDown(event, 'content')}
+          >
+            المحتوى والخدمات
+          </button>
+        </div>
+
+        <section
+          className="admin-panel admin-panel--tab"
+          role="tabpanel"
+          id="admin-panel-requests"
+          aria-labelledby="admin-tab-requests"
+          hidden={activeTab !== 'requests'}
+        >
             <div className="admin-panel__header">
               <div>
                 <p className="admin-eyebrow">صندوق الوارد</p>
@@ -441,6 +899,25 @@ export function AdminDashboard() {
               ))}
             </div>
 
+            <div className="admin-request-tools">
+              <input
+                className="form-control admin-request-search"
+                type="search"
+                aria-label="البحث في الطلبات"
+                placeholder="ابحث بالاسم أو الهاتف أو البريد أو محتوى الطلب..."
+                value={requestSearch}
+                onChange={(event) => setRequestSearch(event.target.value)}
+              />
+              <button
+                className="btn btn--outline btn--sm"
+                type="button"
+                onClick={() => exportRequestsCsv(visibleRequests)}
+                disabled={visibleRequests.length === 0}
+              >
+                تحميل النتائج لبرنامج Excel
+              </button>
+            </div>
+
             {requestsError && <p className="admin-error" role="alert">{requestsError}</p>}
             {requestsLoading && requests.length === 0 ? (
               <p className="admin-empty" role="status">جارٍ تحميل الطلبات...</p>
@@ -466,7 +943,8 @@ export function AdminDashboard() {
                     </div>
                     <div className="admin-request__details">
                       <a href={`tel:${request.phone}`} dir="ltr">{request.phone}</a>
-                      <a href={`mailto:${request.email}`}>{request.email}</a>
+                      {request.email && <a href={`mailto:${request.email}`}>{request.email}</a>}
+                      {request.country && <span>{request.country}</span>}
                       <span>{request.service_type}</span>
                     </div>
                     <p className="admin-request__message">{request.message}</p>
@@ -488,7 +966,13 @@ export function AdminDashboard() {
             )}
           </section>
 
-          <section className="admin-panel" aria-labelledby="admin-settings-title">
+          <section
+            className="admin-panel admin-panel--tab"
+            role="tabpanel"
+            id="admin-panel-settings"
+            aria-labelledby="admin-tab-settings"
+            hidden={activeTab !== 'settings'}
+          >
             <div className="admin-panel__header">
               <div>
                 <p className="admin-eyebrow">المعلومات العامة</p>
@@ -497,7 +981,7 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            <form className="admin-form" onSubmit={saveSettings}>
+            <form className="admin-form admin-form--settings" onSubmit={saveSettings}>
               <label className="form-group">
                 <span className="form-label">اسم الدولة المعروض</span>
                 <input
@@ -554,19 +1038,258 @@ export function AdminDashboard() {
                 />
               </label>
 
-              {settingsMessage && <p className="admin-success" role="status">{settingsMessage}</p>}
-              {settingsSaveError && <p className="admin-error" role="alert">{settingsSaveError}</p>}
-              <button
-                className="btn btn--primary btn--full"
-                type="submit"
-                disabled={settingsSaving || settingsStatus !== 'ready'}
-              >
-                {settingsSaving ? 'جارٍ الحفظ...' : 'حفظ بيانات التواصل'}
-              </button>
+              <fieldset className="admin-content-section">
+                <legend>رسالة واتساب وروابط التواصل الاجتماعي</legend>
+                <label className="form-group">
+                  <span className="form-label">رسالة واتساب الجاهزة</span>
+                  <textarea className="form-control admin-textarea" maxLength={500} rows={3}
+                    value={settingsForm.whatsappDefaultMessage}
+                    onChange={(event) => updateSettingsField('whatsappDefaultMessage', event.target.value)} />
+                </label>
+                <div className="admin-edit-grid">
+                  <label className="form-group">
+                    <span className="form-label">رابط إنستغرام (اختياري)</span>
+                    <input className="form-control" type="url" dir="ltr" maxLength={300}
+                      value={settingsForm.socialLinks.instagram}
+                      onChange={(event) => updateSettingsSocialLink('instagram', event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">رابط لينكدإن (اختياري)</span>
+                    <input className="form-control" type="url" dir="ltr" maxLength={300}
+                      value={settingsForm.socialLinks.linkedin}
+                      onChange={(event) => updateSettingsSocialLink('linkedin', event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">رابط فيسبوك (اختياري)</span>
+                    <input className="form-control" type="url" dir="ltr" maxLength={300}
+                      value={settingsForm.socialLinks.facebook}
+                      onChange={(event) => updateSettingsSocialLink('facebook', event.target.value)} />
+                  </label>
+                </div>
+              </fieldset>
+
+              <div className="admin-form__actions">
+                {settingsMessage && <p className="admin-success" role="status">{settingsMessage}</p>}
+                {settingsSaveError && <p className="admin-error" role="alert">{settingsSaveError}</p>}
+                <button
+                  className="btn btn--primary"
+                  type="submit"
+                  disabled={settingsSaving || settingsStatus !== 'ready'}
+                >
+                  {settingsSaving ? 'جارٍ الحفظ...' : 'حفظ بيانات التواصل'}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section
+            className="admin-panel admin-panel--tab"
+            role="tabpanel"
+            id="admin-panel-content"
+            aria-labelledby="admin-tab-content"
+            hidden={activeTab !== 'content'}
+          >
+            <div className="admin-panel__header">
+              <div>
+                <p className="admin-eyebrow">محتوى الموقع</p>
+                <h2 className="admin-panel__title" id="admin-content-title">النصوص والخدمات</h2>
+                <p className="admin-muted">تظهر التعديلات للزوار بعد الحفظ مباشرة.</p>
+              </div>
+            </div>
+
+            {!siteContentReady && (
+              <p className="admin-notice" role="status">
+                {siteContentError
+                  ? 'تعديل المحتوى غير مفعّل بعد. طبّق تحديث قاعدة البيانات الجديد من دليل المشروع.'
+                  : 'جارٍ تحميل إعدادات المحتوى...'}
+              </p>
+            )}
+
+            <form className="admin-form admin-content-form" onSubmit={saveContent}>
+              <fieldset className="admin-content-section">
+                <legend>واجهة الصفحة الرئيسية</legend>
+                <div className="admin-edit-grid">
+                  <label className="form-group">
+                    <span className="form-label">الجملة الصغيرة أعلى العنوان</span>
+                    <input className="form-control" maxLength={120} value={contentForm.hero.eyebrow}
+                      onChange={(event) => updateHeroField('eyebrow', event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">السطر الأول من العنوان</span>
+                    <input className="form-control" maxLength={120} value={contentForm.hero.titleLine1}
+                      onChange={(event) => updateHeroField('titleLine1', event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">السطر الثاني من العنوان</span>
+                    <input className="form-control" maxLength={120} value={contentForm.hero.titleLine2}
+                      onChange={(event) => updateHeroField('titleLine2', event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">وصف الصفحة الرئيسية</span>
+                    <textarea className="form-control admin-textarea" maxLength={600} rows={3}
+                      value={contentForm.hero.description}
+                      onChange={(event) => updateHeroField('description', event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">نص زر استكشاف الخدمات</span>
+                    <input className="form-control" maxLength={60} value={contentForm.hero.servicesButtonLabel}
+                      onChange={(event) => updateHeroField('servicesButtonLabel', event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">نص زر الاستشارة</span>
+                    <input className="form-control" maxLength={60} value={contentForm.hero.consultButtonLabel}
+                      onChange={(event) => updateHeroField('consultButtonLabel', event.target.value)} />
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset className="admin-content-section">
+                <legend>إدارة الخدمات</legend>
+                <button
+                  className="btn btn--outline btn--sm admin-add-service-toggle"
+                  type="button"
+                  aria-expanded={newServiceFormOpen}
+                  aria-controls={newServiceFormOpen ? 'admin-new-service-form' : undefined}
+                  onClick={() => {
+                    setNewServiceFormOpen((open) => !open);
+                    setServiceDetailsOpen(false);
+                  }}
+                >
+                  {newServiceFormOpen ? 'إلغاء إضافة خدمة' : 'إضافة خدمة جديدة'}
+                </button>
+
+                {newServiceFormOpen && (
+                  <div className="admin-add-service" id="admin-new-service-form">
+                    <div className="admin-edit-grid admin-add-service__form">
+                      <label className="form-group">
+                        <span className="form-label">اسم الخدمة</span>
+                        <input className="form-control" maxLength={120} value={newServiceForm.title}
+                          onChange={(event) => updateNewServiceField('title', event.target.value)} />
+                      </label>
+                      <label className="form-group">
+                        <span className="form-label">الوصف المختصر</span>
+                        <textarea className="form-control admin-textarea" maxLength={240} rows={2}
+                          value={newServiceForm.shortDesc}
+                          onChange={(event) => updateNewServiceField('shortDesc', event.target.value)} />
+                      </label>
+                      <label className="form-group admin-edit-grid__full">
+                        <span className="form-label">تفاصيل الخدمة</span>
+                        <textarea className="form-control admin-textarea" maxLength={1200} rows={3}
+                          value={newServiceForm.fullOverview}
+                          onChange={(event) => updateNewServiceField('fullOverview', event.target.value)} />
+                      </label>
+                      <label className="form-group admin-edit-grid__full">
+                        <span className="form-label">الأثر على الأعمال</span>
+                        <textarea className="form-control admin-textarea" maxLength={600} rows={2}
+                          value={newServiceForm.impact}
+                          onChange={(event) => updateNewServiceField('impact', event.target.value)} />
+                      </label>
+                      <div className="admin-add-service__actions admin-edit-grid__full">
+                        <button className="btn btn--outline btn--sm" type="button" onClick={addService}>
+                          إضافة إلى القائمة
+                        </button>
+                        <p className="admin-muted">احفظ محتوى الموقع بعد الإضافة لتطبيقها على الموقع.</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="admin-service-list">
+                  {contentForm.services.map((service) => {
+                    const isDetailsOpen = serviceDetailsOpen && selectedServiceId === service.id;
+                    return (
+                      <div className="admin-service-list__item" key={service.id}>
+                        <div className="admin-service-list__row">
+                          <span className="admin-service-list__name">{service.title}</span>
+                          <button
+                            className="btn btn--outline btn--sm"
+                            type="button"
+                            aria-expanded={isDetailsOpen}
+                            aria-controls={isDetailsOpen ? 'admin-selected-service-details' : undefined}
+                            onClick={() => {
+                              if (isDetailsOpen) {
+                                setServiceDetailsOpen(false);
+                              } else {
+                                setSelectedServiceId(service.id);
+                                setServiceDetailsOpen(true);
+                                setNewServiceFormOpen(false);
+                              }
+                            }}
+                          >
+                            {isDetailsOpen ? 'إخفاء التفاصيل' : 'عرض التفاصيل'}
+                          </button>
+                        </div>
+                        {isDetailsOpen && selectedService && (
+                          <article className="admin-service-edit" id="admin-selected-service-details">
+                            <div className="admin-service-row">
+                              <div className="admin-service-row__info">
+                                <strong>{selectedService.title}</strong>
+                                <span>{selectedService.visible ? 'ظاهرة للزوار' : 'مخفية عن الزوار'}</span>
+                              </div>
+                              <label className="admin-service-toggle">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedService.visible}
+                                  onChange={(event) => updateServiceVisibility(selectedService.id, event.target.checked)}
+                                />
+                                <span>إظهار</span>
+                              </label>
+                            </div>
+                            <div className="admin-edit-grid">
+                              <label className="form-group">
+                                <span className="form-label">اسم الخدمة</span>
+                                <input className="form-control" maxLength={120} value={selectedService.title}
+                                  onChange={(event) => updateServiceField(selectedService.id, 'title', event.target.value)} />
+                              </label>
+                              <label className="form-group">
+                                <span className="form-label">الوصف المختصر</span>
+                                <textarea className="form-control admin-textarea" maxLength={240} rows={2}
+                                  value={selectedService.shortDesc}
+                                  onChange={(event) => updateServiceField(selectedService.id, 'shortDesc', event.target.value)} />
+                              </label>
+                              <label className="form-group admin-edit-grid__full">
+                                <span className="form-label">تفاصيل الخدمة</span>
+                                <textarea className="form-control admin-textarea" maxLength={1200} rows={3}
+                                  value={selectedService.fullOverview}
+                                  onChange={(event) => updateServiceField(selectedService.id, 'fullOverview', event.target.value)} />
+                              </label>
+                              <label className="form-group admin-edit-grid__full">
+                                <span className="form-label">الأثر على الأعمال</span>
+                                <textarea className="form-control admin-textarea" maxLength={600} rows={2}
+                                  value={selectedService.impact}
+                                  onChange={(event) => updateServiceField(selectedService.id, 'impact', event.target.value)} />
+                              </label>
+                              <button
+                                className="btn btn--outline btn--sm admin-remove-service"
+                                type="button"
+                                disabled={contentForm.services.length === 1}
+                                onClick={() => removeService(selectedService.id)}
+                              >
+                                إزالة الخدمة
+                              </button>
+                            </div>
+                          </article>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div className="admin-form__actions">
+                {contentMessage && <p className="admin-success" role="status">{contentMessage}</p>}
+                {contentSaveError && <p className="admin-error" role="alert">{contentSaveError}</p>}
+                <button
+                  className="btn btn--primary"
+                  type="submit"
+                  disabled={contentSaving || !siteContentReady}
+                >
+                  {contentSaving ? 'جارٍ حفظ محتوى الموقع...' : 'حفظ محتوى الموقع'}
+                </button>
+              </div>
             </form>
           </section>
         </div>
-      </div>
-    </main>
+      </main>
   );
 }

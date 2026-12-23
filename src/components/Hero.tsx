@@ -1,7 +1,13 @@
+'use client';
+
 import React from 'react';
 import { ArrowLeftIcon } from './Icons';
+import { useContactSettings } from './ContactSettingsProvider';
 
 export function Hero() {
+  const { siteContent } = useContactSettings();
+  const { hero } = siteContent;
+
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="hero__media" aria-hidden="true">
@@ -15,28 +21,25 @@ export function Hero() {
           <div className="hero__content">
             <p className="hero__eyebrow">
               <span className="hero__eyebrow-dot" aria-hidden="true" />
-              <span>حلول أعمال مدعومة بالأنظمة والتقنية</span>
+              <span>{hero.eyebrow}</span>
             </p>
 
             <h1 className="hero__title" id="hero-title">
-              نبني منظومة عمل ذكية
-              <span className="hero__title-accent text-gold-gradient">تصنع نموًا مستدامًا</span>
+              {hero.titleLine1}
+              <span className="hero__title-accent text-gold-gradient">{hero.titleLine2}</span>
             </h1>
 
-            <p className="hero__desc">
-              ندمج الكوادر المتخصصة والأتمتة والبرمجيات والأنظمة الرقمية في منظومة واحدة، لتعمل شركتك
-              أسرع بوضوح وكفاءة قابلة للقياس.
-            </p>
+            <p className="hero__desc">{hero.description}</p>
 
             <div className="hero__actions">
               <a href="#services" className="btn btn--primary btn--lg">
-                <span>استكشف الخدمات</span>
+                <span>{hero.servicesButtonLabel}</span>
                 <span className="btn__icon btn__arrow">
                   <ArrowLeftIcon />
                 </span>
               </a>
               <a href="#contact" className="btn btn--outline btn--lg">
-                <span>احجز استشارة تقنية</span>
+                <span>{hero.consultButtonLabel}</span>
                 <span className="btn__icon btn__arrow">
                   <ArrowLeftIcon />
                 </span>
@@ -70,7 +73,7 @@ export function Hero() {
                 <div className="command-deck__heading">
                   <div>
                     <span>System performance</span>
-                    <strong>+28.4%</strong>
+                    <strong>+83.4%</strong>
                   </div>
                   <span className="command-deck__live">LIVE DATA</span>
                 </div>

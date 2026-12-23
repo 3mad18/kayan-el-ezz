@@ -7,6 +7,7 @@ import { ContactSection } from './ContactSection';
 import { Footer } from './Footer';
 import { ServiceDrawer } from './ServiceDrawer';
 import { Toast } from './Toast';
+import { useContactSettings } from './ContactSettingsProvider';
 
 interface KayanSiteProps {
   beforeServices: React.ReactNode;
@@ -14,6 +15,7 @@ interface KayanSiteProps {
 }
 
 export function KayanSite({ beforeServices, afterServices }: KayanSiteProps) {
+  const { siteContent } = useContactSettings();
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [preselectedService, setPreselectedService] = useState('');
   const [toast, setToast] = useState<{
@@ -106,9 +108,9 @@ export function KayanSite({ beforeServices, afterServices }: KayanSiteProps) {
   }, [scrollToSection]);
 
   const openService = useCallback((serviceId: string) => {
-    const found = SITE_CONTENT.services.find((s) => s.id === serviceId) ?? null;
+    const found = siteContent.services.find((service) => service.id === serviceId && service.visible) ?? null;
     setActiveService(found);
-  }, []);
+  }, [siteContent.services]);
 
   const closeService = useCallback(() => {
     setActiveService(null);

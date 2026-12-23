@@ -1,4 +1,4 @@
-create table public.site_settings (
+create table if not exists public.site_settings (
   id smallint primary key default 1 check (id = 1),
   country_name text not null check (char_length(country_name) between 2 and 100),
   country_code text not null check (char_length(country_code) between 2 and 10),
@@ -23,14 +23,14 @@ insert into public.site_settings (
   '+1 808 481 4483',
   '+18084814483',
   '18084814483'
-);
+) ON CONFLICT (id) DO NOTHING;
 
-create table public.admin_users (
+create table if not exists public.admin_users (
   user_id uuid primary key references auth.users (id) on delete cascade,
   created_at timestamptz not null default now()
 );
 
-create table public.contact_requests (
+create table if not exists public.contact_requests (
   id uuid primary key default gen_random_uuid(),
   full_name text not null,
   phone text not null,
@@ -73,10 +73,12 @@ begin
 end;
 $$;
 
+drop trigger if exists site_settings_set_updated_at on public.site_settings;
 create trigger site_settings_set_updated_at
 before update on public.site_settings
 for each row execute function public.set_updated_at();
 
+drop trigger if exists contact_requests_set_updated_at on public.contact_requests;
 create trigger contact_requests_set_updated_at
 before update on public.contact_requests
 for each row execute function public.set_updated_at();
@@ -102,22 +104,26 @@ grant insert (full_name, phone, email, service_type, message)
 grant select on public.contact_requests to authenticated;
 grant update (status) on public.contact_requests to authenticated;
 
+drop policy if exists "Anyone can read public contact settings" on public.site_settings;
 create policy "Anyone can read public contact settings"
   on public.site_settings for select
   to anon, authenticated
   using (true);
 
+drop policy if exists "Only the site admin can update contact settings" on public.site_settings;
 create policy "Only the site admin can update contact settings"
   on public.site_settings for update
   to authenticated
   using (public.is_site_admin())
   with check (public.is_site_admin());
 
+drop policy if exists "Authenticated users can read their own admin membership" on public.admin_users;
 create policy "Authenticated users can read their own admin membership"
   on public.admin_users for select
   to authenticated
   using (user_id = (select auth.uid()));
 
+drop policy if exists "Visitors can submit contact requests" on public.contact_requests;
 create policy "Visitors can submit contact requests"
   on public.contact_requests for insert
   to anon, authenticated
@@ -129,11 +135,13 @@ create policy "Visitors can submit contact requests"
     and char_length(btrim(message)) between 10 and 5000
   );
 
+drop policy if exists "Only the site admin can read contact requests" on public.contact_requests;
 create policy "Only the site admin can read contact requests"
   on public.contact_requests for select
   to authenticated
   using (public.is_site_admin());
 
+drop policy if exists "Only the site admin can update request status" on public.contact_requests;
 create policy "Only the site admin can update request status"
   on public.contact_requests for update
   to authenticated

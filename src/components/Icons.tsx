@@ -1,26 +1,9 @@
 import React from 'react';
 import type { IconName } from '@/data/site-content';
 
-export function BrandMark({ idSuffix = 'main' }: { idSuffix?: string }) {
-  const gradId = `kayanTechGrad-${idSuffix}`;
+export function BrandMark(_props: { idSuffix?: string } = {}) {
   return (
-    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="12" y1="10" x2="37" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#80e1ff" />
-          <stop offset="48%" stopColor="#4ca4cf" />
-          <stop offset="100%" stopColor="#d9b66f" />
-        </linearGradient>
-      </defs>
-      <circle cx="24" cy="24" r="21" fill="#09111d" stroke="#80e1ff" strokeOpacity="0.32" />
-      <path d="M24 24 13.5 14.5M24 24 34.5 14.5M24 24 34.5 33.5M24 24 13.5 33.5" stroke={`url(#${gradId})`} strokeWidth="2.2" strokeLinecap="round" />
-      <path d="m24 18.5 5.5 5.5-5.5 5.5-5.5-5.5 5.5-5.5Z" fill="#09111d" stroke={`url(#${gradId})`} strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="13.5" cy="14.5" r="3.1" fill="#09111d" stroke="#80e1ff" strokeWidth="1.8" />
-      <circle cx="34.5" cy="14.5" r="3.1" fill="#09111d" stroke="#d9b66f" strokeWidth="1.8" />
-      <circle cx="34.5" cy="33.5" r="3.1" fill="#09111d" stroke="#4ca4cf" strokeWidth="1.8" />
-      <circle cx="13.5" cy="33.5" r="3.1" fill="#09111d" stroke="#80e1ff" strokeWidth="1.8" />
-      <circle cx="24" cy="24" r="1.35" fill="#d9b66f" />
-    </svg>
+    <img src="/images/kayan-logo-transparent.png" alt="" aria-hidden="true" />
   );
 }
 

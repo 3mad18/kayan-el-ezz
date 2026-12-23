@@ -43,7 +43,7 @@ export function About() {
                 <div className="tech-console__content">
                   <div className="tech-console__title">
                     <span>أداء المنظومة</span>
-                    <strong>+28%</strong>
+                    <strong>+58.9%</strong>
                   </div>
                   <div className="tech-chart" aria-hidden="true">
                     <i style={{ height: '38%' }} />

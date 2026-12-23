@@ -18,6 +18,7 @@ interface FormValues {
   fullName: string;
   phone: string;
   email: string;
+  country: string;
   serviceType: string;
   message: string;
 }
@@ -33,6 +34,7 @@ const EMPTY_FORM: FormValues = {
   fullName: '',
   phone: '',
   email: '',
+  country: '',
   serviceType: '',
   message: ''
 };
@@ -43,7 +45,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { settings } = useContactSettings();
+  const { settings, siteContent } = useContactSettings();
   const waUrl = buildWhatsAppUrl(undefined, settings);
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
         return 'يرجى إدخال رقم هاتف صحيح مع رمز الدولة إن أمكن.';
       }
     }
-    if (name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
+    if (name === 'email' && val !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
       return 'يرجى إدخال بريد إلكتروني صحيح.';
     }
     if (name === 'serviceType' && val === '') {
@@ -72,6 +74,9 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
     }
     if (name === 'message' && val.length < 10) {
       return 'يرجى كتابة تفاصيل مختصرة حول احتياجك (10 أحرف على الأقل).';
+    }
+if (name === 'country' && val === '') {
+      return 'يرجى اختيار/إدخال الدولة.';
     }
     return undefined;
   }
@@ -89,7 +94,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const keys: (keyof FormValues)[] = ['fullName', 'phone', 'email', 'serviceType', 'message'];
+    const keys: (keyof FormValues)[] = ['fullName', 'phone', 'email', 'country', 'serviceType', 'message'];
     const nextErrors: FormErrors = {};
     let hasError = false;
 
@@ -121,7 +126,8 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
       const { error } = await supabase.from('contact_requests').insert({
         full_name: values.fullName.trim(),
         phone: values.phone.trim(),
-        email: values.email.trim(),
+        email: values.email.trim() || null,
+        country: values.country.trim(),
         service_type: values.serviceType.trim(),
         message: values.message.trim()
       });
@@ -154,10 +160,11 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
       `طلب خدمة جديد — ${SITE_CONTENT.brand.nameAr}`,
       `الاسم: ${values.fullName.trim()}`,
       `رقم الهاتف: ${values.phone.trim()}`,
-      `البريد الإلكتروني: ${values.email.trim()}`,
+      values.email.trim() ? `البريد الإلكتروني: ${values.email.trim()}` : null,
+      `الدولة: ${values.country.trim()}`,
       `الخدمة المطلوبة: ${values.serviceType.trim()}`,
       `الرسالة: ${values.message.trim()}`
-    ].join('\n'),
+    ].filter(Boolean).join('\n'),
     settings
   );
 
@@ -287,7 +294,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
 
                   <div className={`form-group ${errors.email ? 'has-error' : ''}`}>
                     <label className="form-label" htmlFor="email">
-                      البريد الإلكتروني <span>*</span>
+                      البريد الإلكتروني (اختياري)
                     </label>
                     <input
                       type="email"
@@ -300,9 +307,27 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
                       value={values.email}
                       onChange={(e) => handleChange('email', e.target.value)}
                       onBlur={() => handleBlur('email')}
-                      required
                     />
                     <span className="form-error">{errors.email}</span>
+                  </div>
+
+                  <div className={`form-group ${errors.country ? 'has-error' : ''}`}>
+                    <label className="form-label" htmlFor="country">
+                      الدولة
+                    </label>
+                    <input
+                      type="text"
+                      id="country"
+                      name="country"
+                      className={`form-control ${errors.country ? 'is-invalid' : ''}`}
+                      placeholder="مثال: KSA أو USA"
+                      autoComplete="country-name"
+                      value={values.country}
+                      onChange={(e) => handleChange('country', e.target.value)}
+                      onBlur={() => handleBlur('country')}
+                      required
+                    />
+                    <span className="form-error">{errors.country}</span>
                   </div>
 
                   <div className={`form-group ${errors.serviceType ? 'has-error' : ''}`}>
@@ -319,7 +344,7 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
                       required
                     >
                       <option value="">اختر الخدمة المطلوبة...</option>
-                      {SITE_CONTENT.services.map((service) => (
+                      {siteContent.services.filter((service) => service.visible).map((service) => (
                         <option key={service.id} value={service.title}>
                           {service.title}
                         </option>

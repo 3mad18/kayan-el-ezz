@@ -70,17 +70,21 @@ export function ServiceDrawer({ service, onClose, onOrderService }: ServiceDrawe
               </h2>
               <p className="drawer__desc">{service.fullOverview}</p>
 
-              <h3 className="drawer__subtitle">
-                <span>نطاق الخدمات الفرعية</span>
-              </h3>
-              <ul className="drawer__list">
-                {service.subServices.map((item) => (
-                  <li key={item} className="drawer__list-item">
-                    <DomainIcon name="checkCircle" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              {service.subServices.length > 0 && (
+                <>
+                  <h3 className="drawer__subtitle">
+                    <span>نطاق الخدمات الفرعية</span>
+                  </h3>
+                  <ul className="drawer__list">
+                    {service.subServices.map((item) => (
+                      <li key={item} className="drawer__list-item">
+                        <DomainIcon name="checkCircle" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
 
               <div className="drawer__highlight">
                 <div className="drawer__highlight-title">الأثر على أعمالك</div>
