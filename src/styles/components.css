@@ -19,7 +19,7 @@
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 8px;
-  background: #03070f;
+  background: transparent;
 }
 
 .brand__mark img {

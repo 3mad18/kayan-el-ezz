@@ -2218,7 +2218,7 @@ html[data-theme='dark'] .admin-page {
   width: clamp(5rem, 8vw, 7rem);
   height: clamp(3.25rem, 5vw, 4.5rem);
   border-radius: 0.65rem;
-  background: #03070f;
+  background: transparent;
   object-fit: cover;
 }
 

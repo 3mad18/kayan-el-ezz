@@ -3,7 +3,7 @@ import type { IconName } from '@/data/site-content';
 
 export function BrandMark(_props: { idSuffix?: string } = {}) {
   return (
-    <img src="/images/kayan-logo-mark.jpeg" alt="" aria-hidden="true" />
+    <img src="/images/kayan-logo-mark.png" alt="" aria-hidden="true" />
   );
 }
 

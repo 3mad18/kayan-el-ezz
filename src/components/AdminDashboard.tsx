@@ -176,7 +176,7 @@ export function AdminDashboard() {
             <p className="admin-muted">نظرة سريعة على الطلبات الواردة وإعدادات الموقع.</p>
           </div>
           <div className="admin-header__brand" aria-label={`${SITE_CONTENT.brand.nameAr} — ${SITE_CONTENT.brand.nameEn}`}>
-            <img src="/images/kayan-logo-mark.jpeg" alt="" />
+            <img src="/images/kayan-logo-mark.png" alt="" />
             <span className="admin-header__brand-ar">{SITE_CONTENT.brand.nameAr}</span>
             <span className="admin-header__brand-en">{SITE_CONTENT.brand.nameEn}</span>
           </div>
