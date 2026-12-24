@@ -593,6 +593,54 @@
   flex: 0 0 calc((100% - var(--services-gap) - var(--services-gap)) / 3);
 }
 
+.duration-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 900px;
+  margin-inline: auto;
+  gap: var(--space-4);
+}
+
+.duration-option {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  text-align: center;
+}
+
+.duration-option::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(to left, var(--sky-accent), var(--gold-400));
+  content: '';
+}
+
+.duration-option__number {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--sky-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.duration-option__term {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-primary);
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 700;
+}
+
+.duration-option__length {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
 /* ---------- 4. Why Choose Us ---------- */
 .why-matrix {
   display: grid;
@@ -1952,7 +2000,7 @@
 
   #contact .section-header {
     margin-bottom: clamp(0.75rem, 1.8vh, 1rem);
-    padding-top: 0;
+    padding-top: clamp(14px, 1.5vw, 24px);
   }
 
   #contact .section-title {
@@ -2762,6 +2810,33 @@ html[data-theme='dark'] .admin-page {
 
   .admin-form--settings {
     grid-template-columns: 1fr;
+  }
+
+  .duration-options {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .duration-option {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--space-3);
+    padding: 1rem 1.25rem;
+    text-align: start;
+  }
+
+  .duration-option__number {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .duration-option__term {
+    margin-bottom: 0.15rem;
+  }
+
+  .duration-option__length {
+    grid-column: 2;
   }
 
   .admin-status-control {

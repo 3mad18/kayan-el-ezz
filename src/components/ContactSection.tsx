@@ -13,6 +13,7 @@ import {
 import { Reveal } from './Reveal';
 import { useContactSettings } from './ContactSettingsProvider';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
+import { COUNTRIES } from '@/data/countries';
 
 interface FormValues {
   fullName: string;
@@ -44,9 +45,14 @@ export function ContactSection({ selectedService, onNotify }: ContactSectionProp
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [countriesReady, setCountriesReady] = useState(false);
 
   const { settings, siteContent } = useContactSettings();
   const waUrl = buildWhatsAppUrl(undefined, settings);
+
+  useEffect(() => {
+    setCountriesReady(true);
+  }, []);
 
   useEffect(() => {
     if (!selectedService) return;
@@ -315,22 +321,27 @@ if (name === 'country' && val === '') {
                     <label className="form-label" htmlFor="country">
                       الدولة
                     </label>
-                    <input
-                      type="text"
+                    <select
                       id="country"
                       name="country"
                       className={`form-control ${errors.country ? 'is-invalid' : ''}`}
-                      placeholder="مثال: KSA أو USA"
                       autoComplete="country-name"
                       value={values.country}
                       onChange={(e) => handleChange('country', e.target.value)}
                       onBlur={() => handleBlur('country')}
                       required
-                    />
+                    >
+                      <option value="">اختر الدولة...</option>
+                      {countriesReady && COUNTRIES.map((country) => (
+                        <option key={country.code} value={country.name}>
+                          {country.name}
+                        </option>
+                      ))}
+                    </select>
                     <span className="form-error">{errors.country}</span>
                   </div>
 
-                  <div className={`form-group ${errors.serviceType ? 'has-error' : ''}`}>
+                  <div className={`form-group form-group--service-type ${errors.serviceType ? 'has-error' : ''}`}>
                     <label className="form-label" htmlFor="serviceType">
                       نوع الخدمة <span>*</span>
                     </label>

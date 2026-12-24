@@ -5,6 +5,7 @@ import { Hero } from '@/components/Hero';
 import { About } from '@/components/About';
 import { WhyUs } from '@/components/WhyUs';
 import { CtaBanner } from '@/components/CtaBanner';
+import { EngagementDurations } from '@/components/EngagementDurations';
 
 export default function HomePage() {
   return (
@@ -24,6 +25,7 @@ export default function HomePage() {
           <>
             <WhyUs />
             <CtaBanner />
+            <EngagementDurations />
           </>
         }
       />

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { SITE_CONTENT, buildWhatsAppUrl } from '@/data/site-content';
-import { BrandMark, MapPinIcon, PhoneIcon, WhatsAppIcon } from './Icons';
+import { BrandMark, MapPinIcon, PhoneIcon, SocialPlatformIcon, WhatsAppIcon } from './Icons';
 import { useContactSettings } from './ContactSettingsProvider';
 
 interface FooterProps {
@@ -14,9 +14,9 @@ export function Footer({ onOpenService }: FooterProps) {
   const waUrl = buildWhatsAppUrl(undefined, settings);
   const year = new Date().getFullYear();
   const socialLinks = [
-    { label: 'إنستغرام', href: siteContent.socialLinks.instagram },
-    { label: 'لينكدإن', href: siteContent.socialLinks.linkedin },
-    { label: 'فيسبوك', href: siteContent.socialLinks.facebook }
+    { platform: 'instagram' as const, label: 'إنستغرام', href: siteContent.socialLinks.instagram },
+    { platform: 'linkedin' as const, label: 'لينكدإن', href: siteContent.socialLinks.linkedin },
+    { platform: 'facebook' as const, label: 'فيسبوك', href: siteContent.socialLinks.facebook }
   ].filter((link) => link.href);
 
   return (
@@ -90,8 +90,16 @@ export function Footer({ onOpenService }: FooterProps) {
             {socialLinks.length > 0 && (
               <div className="footer-social-links" aria-label="روابط التواصل الاجتماعي">
                 {socialLinks.map((link) => (
-                  <a key={link.label} className="footer-link" href={link.href} target="_blank" rel="noopener noreferrer">
-                    {link.label}
+                  <a
+                    key={link.platform}
+                    className={`footer-social-link footer-social-link--${link.platform}`}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    title={link.label}
+                  >
+                    <SocialPlatformIcon platform={link.platform} />
                   </a>
                 ))}
               </div>

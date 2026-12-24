@@ -83,6 +83,42 @@ export function WhatsAppIcon() {
   );
 }
 
+export type SocialPlatform = 'instagram' | 'linkedin' | 'facebook';
+
+export function SocialPlatformIcon({ platform }: { platform: SocialPlatform }) {
+  if (platform === 'instagram') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="instagramSocialIconGradient" x1="4" y1="20" x2="20" y2="4" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#FEDA75" />
+            <stop offset="0.35" stopColor="#FA7E1E" />
+            <stop offset="0.65" stopColor="#D62976" />
+            <stop offset="1" stopColor="#4F5BD5" />
+          </linearGradient>
+        </defs>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="url(#instagramSocialIconGradient)" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="4" stroke="url(#instagramSocialIconGradient)" strokeWidth="1.8" />
+        <circle cx="17.7" cy="6.5" r="1.1" fill="#D62976" />
+      </svg>
+    );
+  }
+
+  if (platform === 'facebook') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M13.35 21v-8.2h2.8l.42-3.2h-3.22V7.55c0-.93.26-1.56 1.61-1.56h1.72V3.13A22.7 22.7 0 0 0 14.17 3c-2.49 0-4.19 1.52-4.19 4.31V9.6H7.16v3.2h2.82V21h3.37Z" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M19.45 3H4.55C3.69 3 3 3.68 3 4.52v14.96c0 .84.69 1.52 1.55 1.52h14.9c.86 0 1.55-.68 1.55-1.52V4.52c0-.84-.69-1.52-1.55-1.52ZM8.35 18.3H5.52V9.6h2.83v8.7ZM6.94 8.41a1.64 1.64 0 1 1 0-3.28 1.64 1.64 0 0 1 0 3.28Zm12.01 9.89h-2.82v-4.23c0-1.01-.02-2.3-1.4-2.3-1.4 0-1.61 1.09-1.61 2.23v4.3h-2.82V9.6h2.7v1.19h.04c.38-.7 1.3-1.43 2.67-1.43 2.86 0 3.39 1.88 3.39 4.33v4.61Z" />
+    </svg>
+  );
+}
+
 export function DomainIcon({ name }: { name: IconName }) {
   switch (name) {
     case 'layers':
