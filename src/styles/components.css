@@ -734,7 +734,7 @@
 
 .phone-field {
   display: grid;
-  grid-template-columns: minmax(9.5rem, 0.58fr) minmax(0, 1fr);
+  grid-template-columns: 1fr 2fr;
   gap: 0.6rem;
 }
 
@@ -1027,7 +1027,7 @@ textarea.form-control {
   }
 
   .phone-field {
-    grid-template-columns: minmax(8.25rem, 0.52fr) minmax(0, 1fr);
+    grid-template-columns: 1fr 2fr;
     gap: 0.45rem;
   }
 

@@ -174,7 +174,7 @@ export function ContactSection({ selectedService, onNotify, repository = default
                         <option value="">كود الدولة</option>
                         {countriesReady && PHONE_COUNTRIES.map((country) => (
                           <option key={country.code} value={country.code}>
-                            {country.callingCode} — {country.name}
+                            {country.code} {country.callingCode}
                           </option>
                         ))}
                       </select>
