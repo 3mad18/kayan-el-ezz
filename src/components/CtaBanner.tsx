@@ -1,17 +1,18 @@
 'use client';
 
 import React from 'react';
-import { buildWhatsAppUrl } from '@/data/site-content';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { ArrowLeftIcon, WhatsAppIcon } from './Icons';
 import { Reveal } from './Reveal';
 import { useContactSettings } from './ContactSettingsProvider';
+import { EngagementDurations } from './EngagementDurations';
 
 export function CtaBanner() {
   const { settings } = useContactSettings();
   const waUrl = buildWhatsAppUrl(undefined, settings);
 
   return (
-    <section className="cta-section" aria-labelledby="cta-title">
+    <section className="section cta-section" aria-labelledby="cta-title">
       <div className="cta-section__media" aria-hidden="true">
         <div className="cta-section__grid" />
         <div className="cta-section__overlay" />
@@ -25,6 +26,7 @@ export function CtaBanner() {
           دعنا نستمع إلى احتياجات مؤسستك ونصمم لك حلًا رقميًا يناسب التوظيف والمبيعات والأتمتة
           وتطوير الأنظمة بدقة واحترافية.
         </p>
+        <EngagementDurations />
         <div className="cta-section__actions">
           <a href="#contact" className="btn btn--primary btn--lg">
             <span>تواصل معنا مباشرة</span>

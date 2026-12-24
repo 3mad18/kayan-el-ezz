@@ -298,13 +298,3 @@ export const SITE_CONTENT = {
     }
   ] satisfies WorkStepItem[]
 };
-
-export function buildWhatsAppUrl(
-  message?: string,
-  contact: ContactSettings = SITE_CONTENT.contact
-): string | null {
-  const num = contact.whatsappNumber;
-  if (!num) return null;
-  const text = encodeURIComponent(message ?? contact.whatsappDefaultMsg);
-  return `https://wa.me/${num}?text=${text}`;
-}

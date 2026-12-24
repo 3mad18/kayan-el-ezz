@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { SITE_CONTENT, buildWhatsAppUrl } from '@/data/site-content';
+import { useEffect, useState } from 'react';
+import { SITE_CONTENT } from '@/data/site-content';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -13,160 +14,32 @@ import {
 import { Reveal } from './Reveal';
 import { useContactSettings } from './ContactSettingsProvider';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
-
-interface FormValues {
-  fullName: string;
-  phone: string;
-  email: string;
-  country: string;
-  serviceType: string;
-  message: string;
-}
-
-type FormErrors = Partial<Record<keyof FormValues, string>>;
+import { COUNTRIES } from '@/data/countries';
+import {
+  createContactRequestRepository,
+  type ContactRequestRepository
+} from '@/features/contact/contact-request-repository';
+import { useContactRequestForm } from '@/features/contact/useContactRequestForm';
 
 interface ContactSectionProps {
   selectedService: string;
   onNotify: (message: string, variant: 'success' | 'error') => void;
+  repository?: ContactRequestRepository;
 }
 
-const EMPTY_FORM: FormValues = {
-  fullName: '',
-  phone: '',
-  email: '',
-  country: '',
-  serviceType: '',
-  message: ''
-};
+const defaultRepository = createContactRequestRepository(getSupabaseBrowserClient);
 
-export function ContactSection({ selectedService, onNotify }: ContactSectionProps) {
-  const [values, setValues] = useState<FormValues>(EMPTY_FORM);
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export function ContactSection({ selectedService, onNotify, repository = defaultRepository }: ContactSectionProps) {
+  const [countriesReady, setCountriesReady] = useState(false);
 
   const { settings, siteContent } = useContactSettings();
   const waUrl = buildWhatsAppUrl(undefined, settings);
+  const form = useContactRequestForm({ selectedService, settings, repository, onNotify });
+  const { values, errors, submitted, isSubmitting, handleChange, handleBlur, handleSubmit, handleReset, submittedWaUrl } = form;
 
   useEffect(() => {
-    if (!selectedService) return;
-    setSubmitted(false);
-    setValues((prev) => ({ ...prev, serviceType: selectedService }));
-    setErrors((prev) => ({ ...prev, serviceType: undefined }));
-  }, [selectedService]);
-
-  function validateField(name: keyof FormValues, value: string): string | undefined {
-    const val = value.trim();
-    if (name === 'fullName' && val.length < 2) {
-      return 'يرجى إدخال الاسم الكامل (حرفين على الأقل).';
-    }
-    if (name === 'phone') {
-      const cleaned = val.replace(/[\s\-()]/g, '');
-      if (!/^\+?\d{7,16}$/.test(cleaned)) {
-        return 'يرجى إدخال رقم هاتف صحيح مع رمز الدولة إن أمكن.';
-      }
-    }
-    if (name === 'email' && val !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
-      return 'يرجى إدخال بريد إلكتروني صحيح.';
-    }
-    if (name === 'serviceType' && val === '') {
-      return 'يرجى اختيار نوع الخدمة المطلوبة.';
-    }
-    if (name === 'message' && val.length < 10) {
-      return 'يرجى كتابة تفاصيل مختصرة حول احتياجك (10 أحرف على الأقل).';
-    }
-if (name === 'country' && val === '') {
-      return 'يرجى اختيار/إدخال الدولة.';
-    }
-    return undefined;
-  }
-
-  function handleChange(name: keyof FormValues, value: string) {
-    setValues((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
-    }
-  }
-
-  function handleBlur(name: keyof FormValues) {
-    setErrors((prev) => ({ ...prev, [name]: validateField(name, values[name]) }));
-  }
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const keys: (keyof FormValues)[] = ['fullName', 'phone', 'email', 'country', 'serviceType', 'message'];
-    const nextErrors: FormErrors = {};
-    let hasError = false;
-
-    keys.forEach((key) => {
-      const msg = validateField(key, values[key]);
-      if (msg) {
-        nextErrors[key] = msg;
-        hasError = true;
-      }
-    });
-
-    setErrors(nextErrors);
-
-    if (hasError) {
-      onNotify('يرجى مراجعة الحقول المطلوبة قبل الإرسال.', 'error');
-      const firstKey = keys.find((k) => nextErrors[k]);
-      if (firstKey) document.getElementById(firstKey)?.focus();
-      return;
-    }
-
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      onNotify('تعذر استلام الطلب حاليًا. يرجى التواصل معنا عبر واتساب.', 'error');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const { error } = await supabase.from('contact_requests').insert({
-        full_name: values.fullName.trim(),
-        phone: values.phone.trim(),
-        email: values.email.trim() || null,
-        country: values.country.trim(),
-        service_type: values.serviceType.trim(),
-        message: values.message.trim()
-      });
-
-      if (error) {
-        console.error('Failed to store a contact request.', error);
-        onNotify('تعذر حفظ الطلب الآن. يرجى المحاولة لاحقًا أو التواصل عبر واتساب.', 'error');
-        return;
-      }
-
-      setSubmitted(true);
-      onNotify('تم استلام طلبك بنجاح. يمكنك أيضًا إرساله عبر واتساب للمتابعة.', 'success');
-    } catch (error) {
-      console.error('Failed to store a contact request.', error);
-      onNotify('تعذر حفظ الطلب الآن. يرجى المحاولة لاحقًا أو التواصل عبر واتساب.', 'error');
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  function handleReset() {
-    setValues(EMPTY_FORM);
-    setErrors({});
-    setSubmitted(false);
-    setTimeout(() => document.getElementById('fullName')?.focus(), 40);
-  }
-
-  const submittedWaUrl = buildWhatsAppUrl(
-    [
-      `طلب خدمة جديد — ${SITE_CONTENT.brand.nameAr}`,
-      `الاسم: ${values.fullName.trim()}`,
-      `رقم الهاتف: ${values.phone.trim()}`,
-      values.email.trim() ? `البريد الإلكتروني: ${values.email.trim()}` : null,
-      `الدولة: ${values.country.trim()}`,
-      `الخدمة المطلوبة: ${values.serviceType.trim()}`,
-      `الرسالة: ${values.message.trim()}`
-    ].filter(Boolean).join('\n'),
-    settings
-  );
+    setCountriesReady(true);
+  }, []);
 
   return (
     <section className="section section--band" id="contact" aria-labelledby="contact-title">
@@ -315,22 +188,27 @@ if (name === 'country' && val === '') {
                     <label className="form-label" htmlFor="country">
                       الدولة
                     </label>
-                    <input
-                      type="text"
+                    <select
                       id="country"
                       name="country"
                       className={`form-control ${errors.country ? 'is-invalid' : ''}`}
-                      placeholder="مثال: KSA أو USA"
                       autoComplete="country-name"
                       value={values.country}
                       onChange={(e) => handleChange('country', e.target.value)}
                       onBlur={() => handleBlur('country')}
                       required
-                    />
+                    >
+                      <option value="">اختر الدولة...</option>
+                      {countriesReady && COUNTRIES.map((country) => (
+                        <option key={country.code} value={country.name}>
+                          {country.name}
+                        </option>
+                      ))}
+                    </select>
                     <span className="form-error">{errors.country}</span>
                   </div>
 
-                  <div className={`form-group ${errors.serviceType ? 'has-error' : ''}`}>
+                  <div className={`form-group form-group--service-type ${errors.serviceType ? 'has-error' : ''}`}>
                     <label className="form-label" htmlFor="serviceType">
                       نوع الخدمة <span>*</span>
                     </label>

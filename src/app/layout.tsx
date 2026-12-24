@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     'كيان العز'
   ],
   icons: {
-    icon: '/images/kayan-logo-transparent.png'
+    icon: '/images/kayan-logo-mark.jpeg'
   },
   openGraph: {
     type: 'website',
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     title: 'كيان العز | منظومة أعمال ذكية تصنع نموًا مستدامًا',
     description:
       'منظومة متكاملة من التوظيف والمبيعات والأتمتة والبرمجة والتقنية لتطوير الأعمال وتحقيق أهداف الشركات بكفاءة واحترافية.',
-    images: [{ url: '/images/kayan-logo-transparent.png', width: 428, height: 275 }]
+    images: [{ url: '/images/kayan-logo-mark.jpeg', width: 1024, height: 1024 }]
   }
 };
 

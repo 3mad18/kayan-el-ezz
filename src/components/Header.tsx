@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { SITE_CONTENT, buildWhatsAppUrl } from '@/data/site-content';
+import { SITE_CONTENT } from '@/data/site-content';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { ArrowLeftIcon, BrandMark, CloseIcon, MenuIcon, MoonIcon, SunIcon, WhatsAppIcon } from './Icons';
 import { useContactSettings } from './ContactSettingsProvider';
 

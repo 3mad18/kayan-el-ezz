@@ -1,134 +1,27 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
-import { SITE_CONTENT, type EditableServiceContent, type HeroContent, type SocialLinks } from '@/data/site-content';
+import React, { useEffect, useMemo, useState } from 'react';
+import { SITE_CONTENT } from '@/data/site-content';
 import { getSupabaseBrowserClient, getSupabaseConfigurationError } from '@/lib/supabase';
 import { useContactSettings } from './ContactSettingsProvider';
+import { createAdminRepository } from '@/features/admin/admin-repository';
+import { useAdminAuth } from '@/features/admin/useAdminAuth';
+import { useContactRequests } from '@/features/admin/useContactRequests';
+import { useAdminSettingsEditor } from '@/features/admin/useAdminSettingsEditor';
+import { useAdminContentEditor } from '@/features/admin/useAdminContentEditor';
+import { downloadRequestsCsv, REQUEST_FILTER_LABELS, REQUEST_STATUS_LABELS } from '@/features/admin/request-export';
+import type {
+  ContactRequest,
+  DashboardTab,
+  RequestFilter,
+  RequestStatus
+} from '@/features/admin/types';
 
-type RequestStatus = 'new' | 'contacted' | 'completed';
-type RequestFilter = 'all' | RequestStatus;
-type DashboardTab = 'requests' | 'settings' | 'content';
-type AdminAccess = 'checking' | 'allowed' | 'denied';
-
-interface ContactRequest {
-  id: string;
-  full_name: string;
-  phone: string;
-  email: string | null;
-  country: string | null;
-  service_type: string;
-  message: string;
-  status: RequestStatus;
-  created_at: string;
-}
-
-interface SettingsForm {
-  countryName: string;
-  countryCode: string;
-  phoneDisplay: string;
-  phoneNumber: string;
-  whatsappNumber: string;
-  whatsappDefaultMessage: string;
-  socialLinks: SocialLinks;
-}
-
-interface ContentForm {
-  hero: HeroContent;
-  services: EditableServiceContent[];
-}
-
-interface NewServiceForm {
-  title: string;
-  shortDesc: string;
-  fullOverview: string;
-  impact: string;
-}
-
-type EditableServiceField = 'title' | 'shortDesc' | 'fullOverview' | 'impact';
-
-const EMPTY_NEW_SERVICE: NewServiceForm = {
-  title: '',
-  shortDesc: '',
-  fullOverview: '',
-  impact: ''
-};
-
-const STATUS_LABELS: Record<RequestStatus, string> = {
-  new: 'جديد',
-  contacted: 'تم التواصل',
-  completed: 'مكتمل'
-};
-
-const FILTER_LABELS: Record<RequestFilter, string> = {
-  all: 'الكل',
-  new: 'جديدة',
-  contacted: 'تم التواصل',
-  completed: 'مكتملة'
-};
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
-
-function getSettingsForm(settings: ReturnType<typeof useContactSettings>['settings']): SettingsForm {
-  return {
-    countryName: settings.countryAr,
-    countryCode: settings.countryCode,
-    phoneDisplay: settings.phoneDisplay,
-    phoneNumber: settings.phoneHref.replace(/^tel:/, ''),
-    whatsappNumber: settings.whatsappNumber,
-    whatsappDefaultMessage: settings.whatsappDefaultMsg,
-    socialLinks: { ...settings.socialLinks }
-  };
-}
-
-function getContentForm(
-  siteContent: ReturnType<typeof useContactSettings>['siteContent'],
-  settings: ReturnType<typeof useContactSettings>['settings']
-): ContentForm {
-  return {
-    hero: { ...siteContent.hero },
-    services: siteContent.services.map((service) => ({ ...service }))
-  };
-}
-
-function getAdminAuthEmail(username: string) {
-  return `${username.trim().toLowerCase()}@kayan-el-ezz.local`;
-}
-
-function escapeCsvCell(value: string) {
-  const safeValue = /^[\s]*[=+\-@]/.test(value) ? `'${value}` : value;
-  return `"${safeValue.replace(/"/g, '""')}"`;
-}
-
-function exportRequestsCsv(requests: ContactRequest[]) {
-  const rows = [
-    ['الاسم', 'الهاتف', 'البريد الإلكتروني', 'الدولة', 'الخدمة', 'الرسالة', 'الحالة', 'تاريخ الطلب'],
-    ...requests.map((request) => [
-      request.full_name,
-      request.phone,
-      request.email ?? '',
-      request.country ?? '',
-      request.service_type,
-      request.message,
-      STATUS_LABELS[request.status],
-      new Date(request.created_at).toLocaleString('ar-EG')
-    ])
-  ];
-  const csv = `\uFEFF${rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n')}`;
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `kayan-requests-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+const TAB_ORDER: DashboardTab[] = ['requests', 'settings', 'content'];
 
 export function AdminDashboard() {
   const supabase = getSupabaseBrowserClient();
+  const repository = useMemo(() => supabase ? createAdminRepository(supabase) : null, [supabase]);
   const {
     settings,
     siteContent,
@@ -138,38 +31,36 @@ export function AdminDashboard() {
     error: settingsError,
     refreshSettings
   } = useContactSettings();
+  const settingsEditor = useAdminSettingsEditor(settings, repository, refreshSettings);
+  const {
+    settingsForm,
+    settingsSaving,
+    settingsMessage,
+    settingsSaveError,
+    updateSettingsField,
+    updateSettingsSocialLink,
+    saveSettings
+  } = settingsEditor;
 
-  const [session, setSession] = useState<Session | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [adminAccess, setAdminAccess] = useState<AdminAccess>('checking');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
-  const [isSigningIn, setIsSigningIn] = useState(false);
+  const {
+    session, authLoading, adminAccess, username, setUsername, password, setPassword,
+    loginError, isSigningIn, handleSignIn, handleSignOut
+  } = useAdminAuth(repository);
 
-  const [requests, setRequests] = useState<ContactRequest[]>([]);
-  const [requestFilter, setRequestFilter] = useState<RequestFilter>('all');
-  const [requestSearch, setRequestSearch] = useState('');
-  const [newRequestAlert, setNewRequestAlert] = useState(0);
-  const [requestsLoading, setRequestsLoading] = useState(false);
-  const [requestsError, setRequestsError] = useState('');
-  const requestIdsRef = useRef<Set<string> | null>(null);
-  const requestsLoadingRef = useRef(false);
-  const [settingsForm, setSettingsForm] = useState<SettingsForm>(() => getSettingsForm(settings));
-  const [settingsSaving, setSettingsSaving] = useState(false);
-  const [settingsMessage, setSettingsMessage] = useState('');
-  const [settingsSaveError, setSettingsSaveError] = useState('');
-  const [contentForm, setContentForm] = useState<ContentForm>(() => getContentForm(siteContent, settings));
-  const [contentSaving, setContentSaving] = useState(false);
-  const [contentMessage, setContentMessage] = useState('');
-  const [contentSaveError, setContentSaveError] = useState('');
-  const [newServiceForm, setNewServiceForm] = useState<NewServiceForm>(EMPTY_NEW_SERVICE);
-  const [selectedServiceId, setSelectedServiceId] = useState(() => siteContent.services[0]?.id ?? '');
-  const [serviceDetailsOpen, setServiceDetailsOpen] = useState(false);
-  const [newServiceFormOpen, setNewServiceFormOpen] = useState(false);
+  const {
+    requests, visibleRequests, requestFilter, setRequestFilter, requestSearch, setRequestSearch,
+    newRequestAlert, setNewRequestAlert, requestsLoading, requestsError, loadRequests,
+    newRequestsCount, updateRequestStatus
+  } = useContactRequests(repository, adminAccess === 'allowed');
+  const contentEditor = useAdminContentEditor(siteContent, repository, refreshSettings);
+  const {
+    contentForm, contentSaving, contentMessage, contentSaveError, newServiceForm,
+    selectedServiceId, serviceDetailsOpen, newServiceFormOpen, selectedService,
+    setSelectedServiceId, setServiceDetailsOpen, setNewServiceFormOpen,
+    updateHeroField, updateServiceField, updateServiceVisibility, updateNewServiceField,
+    addService, removeService, saveContent
+  } = contentEditor;
   const [activeTab, setActiveTab] = useState<DashboardTab>('requests');
-
-  const TAB_ORDER: DashboardTab[] = ['requests', 'settings', 'content'];
 
   function selectTab(tab: DashboardTab) {
     setActiveTab(tab);
@@ -202,482 +93,6 @@ export function AdminDashboard() {
     window.addEventListener('hashchange', syncTabFromHash);
     return () => window.removeEventListener('hashchange', syncTabFromHash);
   }, []);
-
-  useEffect(() => {
-    setSettingsForm(getSettingsForm(settings));
-    setContentForm(getContentForm(siteContent, settings));
-    setSelectedServiceId((current) =>
-      siteContent.services.some((service) => service.id === current)
-        ? current
-        : siteContent.services[0]?.id ?? ''
-    );
-  }, [settings, siteContent]);
-
-  const selectedService = contentForm.services.find((service) => service.id === selectedServiceId)
-    ?? contentForm.services[0]
-    ?? null;
-
-  useEffect(() => {
-    if (!supabase) {
-      setAuthLoading(false);
-      return;
-    }
-
-    let active = true;
-    const loadSession = async () => {
-      try {
-        const { data, error } = await supabase.auth.getSession();
-        if (!active) return;
-        if (error) throw error;
-        setSession(data.session);
-        setAuthLoading(false);
-      } catch (error) {
-        if (!active) return;
-        console.error('Failed to restore the admin session.', error);
-        setLoginError('تعذر التحقق من جلسة الإدارة. أعد تحميل الصفحة وحاول مرة أخرى.');
-        setAuthLoading(false);
-      }
-    };
-
-    void loadSession();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!active) return;
-      setSession(nextSession);
-      setAuthLoading(false);
-    });
-
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-    };
-  }, [supabase]);
-
-  useEffect(() => {
-    if (!supabase || !session) {
-      setAdminAccess('checking');
-      return;
-    }
-
-    let active = true;
-    setAdminAccess('checking');
-
-    const checkAdminAccess = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('admin_users')
-          .select('user_id')
-          .eq('user_id', session.user.id)
-          .maybeSingle();
-
-        if (error) throw error;
-        if (!active) return;
-
-        if (!data) {
-          setAdminAccess('denied');
-          setLoginError('هذا الحساب ليس لديه صلاحية إدارة الموقع.');
-          const { error: signOutError } = await supabase.auth.signOut();
-          if (signOutError) console.error('Failed to sign out a non-admin user.', signOutError);
-          return;
-        }
-
-        setLoginError('');
-        setAdminAccess('allowed');
-      } catch (error) {
-        if (!active) return;
-        console.error('Failed to verify admin access.', error);
-        setLoginError('تعذر التحقق من صلاحيات المدير. راجع إعدادات قاعدة البيانات.');
-        setAdminAccess('denied');
-      }
-    };
-
-    void checkAdminAccess();
-    return () => {
-      active = false;
-    };
-  }, [session, supabase]);
-
-  const loadRequests = useCallback(async (background = false) => {
-    if (!supabase || requestsLoadingRef.current) return;
-    requestsLoadingRef.current = true;
-    if (!background) setRequestsLoading(true);
-    setRequestsError('');
-
-    try {
-      const { data, error } = await supabase
-        .from('contact_requests')
-        .select('id, full_name, phone, email, country, service_type, message, status, created_at')
-        .order('created_at', { ascending: false })
-        .limit(100);
-
-      if (error) throw error;
-      const nextRequests = (data ?? []) as ContactRequest[];
-      const previousIds = requestIdsRef.current;
-      if (previousIds) {
-        const addedNewRequests = nextRequests.filter(
-          (request) => request.status === 'new' && !previousIds.has(request.id)
-        ).length;
-        if (addedNewRequests > 0) setNewRequestAlert((count) => count + addedNewRequests);
-      }
-      requestIdsRef.current = new Set(nextRequests.map((request) => request.id));
-      setRequests(nextRequests);
-    } catch (error) {
-      console.error('Failed to load contact requests.', error);
-      setRequestsError('تعذر تحميل الطلبات. تحقق من اتصال Supabase وصلاحيات المدير.');
-    } finally {
-      requestsLoadingRef.current = false;
-      if (!background) setRequestsLoading(false);
-    }
-  }, [supabase]);
-
-  useEffect(() => {
-    if (adminAccess === 'allowed') void loadRequests();
-  }, [adminAccess, loadRequests]);
-
-  useEffect(() => {
-    if (adminAccess !== 'allowed') return;
-
-    const refreshVisibleRequests = () => {
-      if (document.visibilityState === 'visible') void loadRequests(true);
-    };
-    const intervalId = window.setInterval(refreshVisibleRequests, 60_000);
-    document.addEventListener('visibilitychange', refreshVisibleRequests);
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', refreshVisibleRequests);
-    };
-  }, [adminAccess, loadRequests]);
-
-  const visibleRequests = useMemo(
-    () => {
-      const query = requestSearch.trim().toLocaleLowerCase();
-      return requests.filter((request) => {
-        const matchesStatus = requestFilter === 'all' || request.status === requestFilter;
-        const matchesSearch = !query || [
-          request.full_name,
-          request.phone,
-          request.email ?? '',
-          request.country ?? '',
-          request.service_type,
-          request.message
-        ].some((value) => value.toLocaleLowerCase().includes(query));
-        return matchesStatus && matchesSearch;
-      });
-    },
-    [requests, requestFilter, requestSearch]
-  );
-  const newRequestsCount = requests.filter((request) => request.status === 'new').length;
-
-  async function handleSignIn(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase) return;
-    if (!/^[A-Za-z0-9._-]{3,32}$/.test(username.trim())) {
-      setLoginError('يرجى إدخال اسم مستخدم صحيح بالحروف أو الأرقام.');
-      return;
-    }
-
-    setIsSigningIn(true);
-    setLoginError('');
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: getAdminAuthEmail(username),
-        password
-      });
-
-      if (error) throw error;
-      setSession(data.session);
-      setPassword('');
-    } catch (error) {
-      console.error('Admin sign-in failed.', error);
-      setLoginError('تعذر تسجيل الدخول. تحقق من اسم المستخدم وكلمة المرور.');
-    } finally {
-      setIsSigningIn(false);
-    }
-  }
-
-  async function handleSignOut() {
-    if (!supabase) return;
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      console.error('Admin sign-out failed.', error);
-      setLoginError('تعذر تسجيل الخروج. حاول مرة أخرى.');
-      return;
-    }
-    setSession(null);
-    setAdminAccess('checking');
-  }
-
-  async function updateRequestStatus(request: ContactRequest, status: RequestStatus) {
-    if (!supabase) return;
-    const previousStatus = request.status;
-    setRequests((current) => current.map((item) => item.id === request.id ? { ...item, status } : item));
-    setRequestsError('');
-
-    try {
-      const { error } = await supabase
-        .from('contact_requests')
-        .update({ status })
-        .eq('id', request.id);
-
-      if (error) throw error;
-    } catch (error) {
-      console.error('Failed to update contact request status.', error);
-      setRequests((current) =>
-        current.map((item) => item.id === request.id ? { ...item, status: previousStatus } : item)
-      );
-      setRequestsError('تعذر تحديث حالة الطلب. حاول مرة أخرى.');
-    }
-  }
-
-  function updateSettingsField(field: keyof SettingsForm, value: string) {
-    setSettingsForm((current) => ({ ...current, [field]: value }));
-    setSettingsMessage('');
-    setSettingsSaveError('');
-  }
-
-  async function saveSettings(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase) return;
-
-    const countryName = settingsForm.countryName.trim();
-    const countryCode = settingsForm.countryCode.trim();
-    const phoneNumber = settingsForm.phoneNumber.trim().replace(/[\s\-()]/g, '');
-    const phoneDisplay = settingsForm.phoneDisplay.trim();
-    const whatsappNumber = settingsForm.whatsappNumber.trim().replace(/[\s\-()]/g, '').replace(/^\+/, '');
-
-    if (!countryName || !/^[A-Za-z0-9-]{2,10}$/.test(countryCode)) {
-      setSettingsSaveError('أدخل اسم الدولة ورمزًا صحيحًا للدولة مثل USA أو KSA.');
-      return;
-    }
-    if (!/^\+?\d{7,16}$/.test(phoneNumber) || phoneDisplay.length < 7) {
-      setSettingsSaveError('أدخل رقم هاتف دوليًا صحيحًا، ورقمًا ظاهرًا للزوار.');
-      return;
-    }
-    if (whatsappNumber && !/^\d{7,16}$/.test(whatsappNumber)) {
-      setSettingsSaveError('رقم واتساب يجب أن يحتوي على 7 إلى 16 رقمًا مع رمز الدولة.');
-      return;
-    }
-    const whatsappDefaultMessage = settingsForm.whatsappDefaultMessage.trim();
-    if (whatsappDefaultMessage.length < 5 || whatsappDefaultMessage.length > 500) {
-      setSettingsSaveError('رسالة واتساب يجب أن تكون بين 5 و500 حرف.');
-      return;
-    }
-    for (const [platform, link] of Object.entries(settingsForm.socialLinks)) {
-      const trimmedLink = link.trim();
-      if (!trimmedLink) continue;
-      try {
-        if (new URL(trimmedLink).protocol !== 'https:') throw new Error('Invalid social URL');
-      } catch {
-        const platformName = platform === 'linkedin' ? 'لينكدإن' : platform === 'instagram' ? 'إنستغرام' : 'فيسبوك';
-        setSettingsSaveError(`أدخل رابط ${platformName} كاملًا ويبدأ بـ https://`);
-        return;
-      }
-    }
-
-    setSettingsSaving(true);
-    setSettingsMessage('');
-    setSettingsSaveError('');
-    try {
-      const { data, error } = await supabase
-        .from('site_settings')
-        .update({
-          country_name: countryName,
-          country_code: countryCode,
-          phone_display: phoneDisplay,
-          phone_number: phoneNumber,
-          whatsapp_number: whatsappNumber,
-          whatsapp_default_message: whatsappDefaultMessage,
-          social_links: Object.fromEntries(
-            Object.entries(settingsForm.socialLinks).map(([platform, link]) => [platform, link.trim()])
-          )
-        })
-        .eq('id', 1)
-        .select('id')
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) throw new Error('No settings row was updated.');
-
-      if (!(await refreshSettings())) {
-        setSettingsSaveError('تم الحفظ في قاعدة البيانات، لكن تعذر تحديث القيم المعروضة. أعد تحميل الصفحة.');
-        return;
-      }
-
-      setSettingsMessage('تم تحديث بيانات التواصل في الموقع.');
-    } catch (error) {
-      console.error('Failed to save contact settings.', error);
-      setSettingsSaveError('تعذر حفظ الإعدادات. تحقق من صلاحيات المدير وحاول مرة أخرى.');
-    } finally {
-      setSettingsSaving(false);
-    }
-  }
-
-  function updateHeroField(field: keyof HeroContent, value: string) {
-    setContentForm((current) => ({ ...current, hero: { ...current.hero, [field]: value } }));
-    setContentMessage('');
-    setContentSaveError('');
-  }
-
-  function updateServiceField(id: string, field: EditableServiceField, value: string) {
-    setContentForm((current) => ({
-      ...current,
-      services: current.services.map((service) => service.id === id ? { ...service, [field]: value } : service)
-    }));
-    setContentMessage('');
-    setContentSaveError('');
-  }
-
-  function updateServiceVisibility(id: string, visible: boolean) {
-    setContentForm((current) => ({
-      ...current,
-      services: current.services.map((service) => service.id === id ? { ...service, visible } : service)
-    }));
-    setContentMessage('');
-    setContentSaveError('');
-  }
-
-  function updateNewServiceField(field: keyof NewServiceForm, value: string) {
-    setNewServiceForm((current) => ({ ...current, [field]: value }));
-    setContentSaveError('');
-  }
-
-  function addService() {
-    const service = {
-      title: newServiceForm.title.trim(),
-      shortDesc: newServiceForm.shortDesc.trim(),
-      fullOverview: newServiceForm.fullOverview.trim(),
-      impact: newServiceForm.impact.trim()
-    };
-    if (!service.title || !service.shortDesc || !service.fullOverview || !service.impact) {
-      setContentSaveError('أكمل بيانات الخدمة الجديدة قبل إضافتها.');
-      return;
-    }
-
-    let id = `custom-${Date.now().toString(36)}`;
-    while (contentForm.services.some((item) => item.id === id)) id = `${id}-new`;
-    const nextNumber = Math.max(
-      0,
-      ...contentForm.services.map((item) => Number.parseInt(item.number, 10) || 0)
-    ) + 1;
-    setContentForm((current) => ({
-      ...current,
-      services: [...current.services, {
-        id,
-        number: String(nextNumber).padStart(2, '0'),
-        icon: 'layers' as const,
-        title: service.title,
-        shortDesc: service.shortDesc,
-        subServices: [],
-        fullOverview: service.fullOverview,
-        impact: service.impact,
-        visible: true
-      }]
-    }));
-    setSelectedServiceId(id);
-    setServiceDetailsOpen(true);
-    setNewServiceFormOpen(false);
-    setNewServiceForm(EMPTY_NEW_SERVICE);
-    setContentMessage('');
-    setContentSaveError('');
-  }
-
-  function removeService(id: string) {
-    const service = contentForm.services.find((item) => item.id === id);
-    if (!service) return;
-    if (contentForm.services.length === 1) {
-      setContentSaveError('أضف خدمة أخرى قبل إزالة الخدمة الوحيدة.');
-      return;
-    }
-    if (!window.confirm(`هل تريد إزالة خدمة «${service.title}»؟`)) return;
-    const nextSelectedService = contentForm.services.find((item) => item.id !== id);
-    setContentForm((current) => ({
-      ...current,
-      services: current.services.filter((item) => item.id !== id)
-    }));
-    if (selectedServiceId === id) {
-      setSelectedServiceId(nextSelectedService?.id ?? '');
-      setServiceDetailsOpen(false);
-    }
-    setContentMessage('');
-    setContentSaveError('');
-  }
-
-  function updateSettingsSocialLink(field: keyof SocialLinks, value: string) {
-    setSettingsForm((current) => ({
-      ...current,
-      socialLinks: { ...current.socialLinks, [field]: value }
-    }));
-    setSettingsMessage('');
-    setSettingsSaveError('');
-  }
-
-  async function saveContent(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase) return;
-
-    const hero: HeroContent = {
-      eyebrow: contentForm.hero.eyebrow.trim(),
-      titleLine1: contentForm.hero.titleLine1.trim(),
-      titleLine2: contentForm.hero.titleLine2.trim(),
-      description: contentForm.hero.description.trim(),
-      servicesButtonLabel: contentForm.hero.servicesButtonLabel.trim(),
-      consultButtonLabel: contentForm.hero.consultButtonLabel.trim()
-    };
-    const visibleServices = contentForm.services.filter((service) => service.visible);
-    if (visibleServices.length === 0) {
-      setContentSaveError('أظهر خدمة واحدة على الأقل قبل الحفظ.');
-      return;
-    }
-    if (
-      !hero.eyebrow || !hero.titleLine1 || !hero.titleLine2 ||
-      hero.description.length < 20 || !hero.servicesButtonLabel || !hero.consultButtonLabel
-    ) {
-      setContentSaveError('أكمل نصوص الواجهة الرئيسية، ويجب ألا يقل الوصف عن 20 حرفًا.');
-      return;
-    }
-    if (contentForm.services.some((service) =>
-      !service.title.trim() || !service.shortDesc.trim() ||
-      !service.fullOverview.trim() || !service.impact.trim()
-    )) {
-      setContentSaveError('أكمل اسم ووصف كل خدمة ونص الأثر قبل الحفظ.');
-      return;
-    }
-
-    setContentSaving(true);
-    setContentMessage('');
-    setContentSaveError('');
-    try {
-      const { data, error } = await supabase
-        .from('site_settings')
-        .update({
-          hero_content: hero,
-          service_content: contentForm.services.map(({ id, number, visible, title, shortDesc, fullOverview, impact }) => ({
-            id,
-            number,
-            visible,
-            title: title.trim(),
-            shortDesc: shortDesc.trim(),
-            fullOverview: fullOverview.trim(),
-            impact: impact.trim()
-          }))
-        })
-        .eq('id', 1)
-        .select('id')
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) throw new Error('No site content row was updated.');
-      if (!(await refreshSettings())) {
-        setContentSaveError('تم الحفظ، لكن تعذر تحديث القيم المعروضة. أعد تحميل الصفحة.');
-        return;
-      }
-      setContentMessage('تم حفظ محتوى الموقع وإظهاره للزوار.');
-    } catch (error) {
-      console.error('Failed to save editable site content.', error);
-      setContentSaveError('تعذر حفظ المحتوى. تأكد من تطبيق تحديث قاعدة البيانات ثم حاول مرة أخرى.');
-    } finally {
-      setContentSaving(false);
-    }
-  }
 
   if (!supabase) {
     return (
@@ -761,7 +176,7 @@ export function AdminDashboard() {
             <p className="admin-muted">نظرة سريعة على الطلبات الواردة وإعدادات الموقع.</p>
           </div>
           <div className="admin-header__brand" aria-label={`${SITE_CONTENT.brand.nameAr} — ${SITE_CONTENT.brand.nameEn}`}>
-            <img src="/images/kayan-logo-transparent.png" alt="" />
+            <img src="/images/kayan-logo-mark.jpeg" alt="" />
             <span className="admin-header__brand-ar">{SITE_CONTENT.brand.nameAr}</span>
             <span className="admin-header__brand-en">{SITE_CONTENT.brand.nameEn}</span>
           </div>
@@ -886,7 +301,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="admin-filters" aria-label="تصفية الطلبات">
-              {(Object.keys(FILTER_LABELS) as RequestFilter[]).map((filter) => (
+              {(Object.keys(REQUEST_FILTER_LABELS) as RequestFilter[]).map((filter) => (
                 <button
                   key={filter}
                   className={`admin-filter ${requestFilter === filter ? 'is-active' : ''}`}
@@ -894,7 +309,7 @@ export function AdminDashboard() {
                   aria-pressed={requestFilter === filter}
                   onClick={() => setRequestFilter(filter)}
                 >
-                  {FILTER_LABELS[filter]}
+                  {REQUEST_FILTER_LABELS[filter]}
                 </button>
               ))}
             </div>
@@ -911,7 +326,7 @@ export function AdminDashboard() {
               <button
                 className="btn btn--outline btn--sm"
                 type="button"
-                onClick={() => exportRequestsCsv(visibleRequests)}
+                onClick={() => downloadRequestsCsv(visibleRequests)}
                 disabled={visibleRequests.length === 0}
               >
                 تحميل النتائج لبرنامج Excel
@@ -938,7 +353,7 @@ export function AdminDashboard() {
                         </p>
                       </div>
                       <span className={`admin-status admin-status--${request.status}`}>
-                        {STATUS_LABELS[request.status]}
+                        {REQUEST_STATUS_LABELS[request.status]}
                       </span>
                     </div>
                     <div className="admin-request__details">

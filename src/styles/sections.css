@@ -593,6 +593,80 @@
   flex: 0 0 calc((100% - var(--services-gap) - var(--services-gap)) / 3);
 }
 
+.duration-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1100px;
+  margin-inline: auto;
+  margin-bottom: var(--space-6);
+  gap: var(--space-3);
+}
+
+.duration-option {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(0.9rem, 1.6vw, 1.25rem);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  text-align: center;
+}
+
+.duration-option::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(to left, var(--sky-accent), var(--gold-400));
+  content: '';
+}
+
+.duration-option__number {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--sky-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.duration-option__term {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-primary);
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+}
+
+.duration-option__length {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
+.cta-section__durations {
+  width: 100%;
+  max-width: 1100px;
+  margin: var(--space-2) auto 0;
+}
+
+.duration-section__header {
+  margin-bottom: var(--space-4);
+  text-align: center;
+}
+
+.duration-section__title {
+  margin: 0 0 var(--space-1);
+  color: var(--ink-primary);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.duration-section__lead {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
 /* ---------- 4. Why Choose Us ---------- */
 .why-matrix {
   display: grid;
@@ -780,7 +854,7 @@
 /* ---------- 6. CTA Banner Section ---------- */
 .cta-section {
   position: relative;
-  padding-block: clamp(5rem, 8.5vw, 7rem);
+  padding-block: clamp(3rem, 5vw, 4rem);
   overflow: hidden;
   border-block: 1px solid var(--border-gold);
 }
@@ -814,10 +888,10 @@
 .cta-section__content {
   position: relative;
   z-index: 2;
-  max-width: 780px;
+  max-width: 1100px;
   margin-inline: auto;
   text-align: center;
-  padding-top: clamp(14px, 1.5vw, 24px);
+  padding-top: 0;
 }
 
 .cta-section__title {
@@ -826,14 +900,15 @@
   line-height: 1.38;
   letter-spacing: 0;
   word-spacing: 0;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-3);
 }
 
 .cta-section__desc {
   font-size: 1.05rem;
   line-height: 1.9;
   color: var(--ink-secondary);
-  margin-bottom: var(--space-8);
+  margin: 0 auto var(--space-4);
+  max-width: 980px;
 }
 
 .cta-section__actions {
@@ -1460,10 +1535,6 @@
     width: 100%;
   }
 
-  .cta-section {
-    min-height: 460px;
-  }
-
   .section--band,
   .section--void,
   .services-section {
@@ -1521,6 +1592,10 @@
     padding-bottom: var(--section-py-local);
   }
 
+  .cta-section {
+    padding-block: clamp(2.75rem, 6vw, 3.75rem);
+  }
+
   .hero__main {
     gap: 2.25rem;
   }
@@ -1554,6 +1629,10 @@
     padding-top: 5px;
     padding-bottom: var(--section-py-local);
   }
+
+  .cta-section {
+    padding-block: clamp(2.75rem, 6vw, 3.5rem);
+  }
 }
 
 @media (max-width: 680px) {
@@ -1584,6 +1663,10 @@
     --section-py-local: 3.25rem;
     padding-top: 5px;
     padding-bottom: 2.75rem;
+  }
+
+  .cta-section {
+    padding-block: 2.5rem 2.75rem;
   }
 
   .section-header {
@@ -1908,13 +1991,13 @@
     margin-bottom: var(--space-4);
   }
 
-  .cta-section {
-    min-height: 360px;
-    padding-block: clamp(2.5rem, 5vh, 3rem);
+  .cta-section__desc {
+    margin-bottom: var(--space-4);
   }
 
-  .cta-section__desc {
-    margin-bottom: var(--space-6);
+  .duration-options {
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
   }
 
   .contact-grid {
@@ -1952,7 +2035,7 @@
 
   #contact .section-header {
     margin-bottom: clamp(0.75rem, 1.8vh, 1rem);
-    padding-top: 0;
+    padding-top: clamp(14px, 1.5vw, 24px);
   }
 
   #contact .section-title {
@@ -2134,7 +2217,9 @@ html[data-theme='dark'] .admin-page {
   display: block;
   width: clamp(5rem, 8vw, 7rem);
   height: clamp(3.25rem, 5vw, 4.5rem);
-  object-fit: contain;
+  border-radius: 0.65rem;
+  background: #03070f;
+  object-fit: cover;
 }
 
 .admin-header__brand-ar {
@@ -2762,6 +2847,33 @@ html[data-theme='dark'] .admin-page {
 
   .admin-form--settings {
     grid-template-columns: 1fr;
+  }
+
+  .duration-options {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .duration-option {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--space-3);
+    padding: 1rem 1.25rem;
+    text-align: start;
+  }
+
+  .duration-option__number {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .duration-option__term {
+    margin-bottom: 0.15rem;
+  }
+
+  .duration-option__length {
+    grid-column: 2;
   }
 
   .admin-status-control {
