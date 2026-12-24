@@ -14,7 +14,7 @@ import {
 import { Reveal } from './Reveal';
 import { useContactSettings } from './ContactSettingsProvider';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
-import { COUNTRIES } from '@/data/countries';
+import { COUNTRIES, PHONE_COUNTRIES } from '@/data/countries';
 import {
   createContactRequestRepository,
   type ContactRequestRepository
@@ -35,7 +35,18 @@ export function ContactSection({ selectedService, onNotify, repository = default
   const { settings, siteContent } = useContactSettings();
   const waUrl = buildWhatsAppUrl(undefined, settings);
   const form = useContactRequestForm({ selectedService, settings, repository, onNotify });
-  const { values, errors, submitted, isSubmitting, handleChange, handleBlur, handleSubmit, handleReset, submittedWaUrl } = form;
+  const {
+    values,
+    errors,
+    submitted,
+    isSubmitting,
+    handleChange,
+    handleBlur,
+    handleCountryChange,
+    handleSubmit,
+    handleReset,
+    submittedWaUrl
+  } = form;
 
   useEffect(() => {
     setCountriesReady(true);
@@ -145,24 +156,43 @@ export function ContactSection({ selectedService, onNotify, repository = default
                     <span className="form-error">{errors.fullName}</span>
                   </div>
 
-                  <div className={`form-group ${errors.phone ? 'has-error' : ''}`}>
+                  <div className={`form-group form-group--phone ${errors.phone || errors.phoneCountryCode ? 'has-error' : ''}`}>
                     <label className="form-label" htmlFor="phone">
                       رقم الهاتف <span>*</span>
                     </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      dir="ltr"
-                      className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
-                      placeholder="+966 5X XXX XXXX"
-                      autoComplete="tel"
-                      value={values.phone}
-                      onChange={(e) => handleChange('phone', e.target.value)}
-                      onBlur={() => handleBlur('phone')}
-                      required
-                    />
-                    <span className="form-error">{errors.phone}</span>
+                    <div className="phone-field" dir="ltr">
+                      <select
+                        id="phoneCountryCode"
+                        name="phoneCountryCode"
+                        className={`form-control phone-field__country ${errors.phoneCountryCode ? 'is-invalid' : ''}`}
+                        aria-label="كود الدولة"
+                        value={values.phoneCountryCode}
+                        onChange={(e) => handleChange('phoneCountryCode', e.target.value)}
+                        onBlur={() => handleBlur('phoneCountryCode')}
+                        required
+                      >
+                        <option value="">كود الدولة</option>
+                        {countriesReady && PHONE_COUNTRIES.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {country.callingCode} — {country.name}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        inputMode="tel"
+                        className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+                        placeholder="10 1234 5678"
+                        autoComplete="tel-national"
+                        value={values.phone}
+                        onChange={(e) => handleChange('phone', e.target.value)}
+                        onBlur={() => handleBlur('phone')}
+                        required
+                      />
+                    </div>
+                    <span className="form-error">{errors.phoneCountryCode || errors.phone}</span>
                   </div>
 
                   <div className={`form-group ${errors.email ? 'has-error' : ''}`}>
@@ -194,7 +224,7 @@ export function ContactSection({ selectedService, onNotify, repository = default
                       className={`form-control ${errors.country ? 'is-invalid' : ''}`}
                       autoComplete="country-name"
                       value={values.country}
-                      onChange={(e) => handleChange('country', e.target.value)}
+                      onChange={(e) => handleCountryChange(e.target.value)}
                       onBlur={() => handleBlur('country')}
                       required
                     >

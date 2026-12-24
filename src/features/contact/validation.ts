@@ -1,6 +1,10 @@
+import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/max';
+import { DEFAULT_PHONE_COUNTRY_CODE } from '@/data/countries';
+
 export interface ContactFormValues {
   fullName: string;
   phone: string;
+  phoneCountryCode: string;
   email: string;
   country: string;
   serviceType: string;
@@ -9,14 +13,34 @@ export interface ContactFormValues {
 
 export type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
 
-export function validateContactField(name: keyof ContactFormValues, value: string): string | undefined {
+export function normalizePhoneNumber(value: string, phoneCountryCode = DEFAULT_PHONE_COUNTRY_CODE): string | undefined {
+  const normalized = value.trim().replace(/[^\d+]/g, '');
+  if (!normalized) return undefined;
+
+  try {
+    const phoneNumber = parsePhoneNumberFromString(normalized, phoneCountryCode as CountryCode);
+    return phoneNumber?.isValid() ? phoneNumber.number : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function validateContactField(
+  name: keyof ContactFormValues,
+  value: string,
+  phoneCountryCode = DEFAULT_PHONE_COUNTRY_CODE
+): string | undefined {
   const normalized = value.trim();
   if (name === 'fullName' && normalized.length < 2) {
     return 'يرجى إدخال الاسم الكامل (حرفين على الأقل).';
   }
+  if (name === 'phoneCountryCode' && normalized === '') {
+    return 'يرجى اختيار كود الدولة.';
+  }
   if (name === 'phone') {
-    const cleaned = normalized.replace(/[\s\-()]/g, '');
-    if (!/^\+?\d{7,16}$/.test(cleaned)) return 'يرجى إدخال رقم هاتف صحيح مع رمز الدولة إن أمكن.';
+    if (!normalizePhoneNumber(normalized, phoneCountryCode)) {
+      return 'يرجى إدخال رقم هاتف صحيح حسب الدولة المختارة.';
+    }
   }
   if (name === 'email' && normalized !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized)) {
     return 'يرجى إدخال بريد إلكتروني صحيح.';

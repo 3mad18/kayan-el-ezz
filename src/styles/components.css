@@ -732,6 +732,26 @@
   gap: 0.5rem;
 }
 
+.phone-field {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 0.58fr) minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.phone-field .form-control {
+  min-width: 0;
+}
+
+.phone-field__country {
+  overflow: hidden;
+  padding-right: 2.5rem;
+  padding-left: 0.75rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-position: right 0.75rem center;
+}
+
 .form-group--full {
   grid-column: 1 / -1;
 }
@@ -1004,6 +1024,11 @@ textarea.form-control {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .phone-field {
+    grid-template-columns: minmax(8.25rem, 0.52fr) minmax(0, 1fr);
+    gap: 0.45rem;
   }
 
   .footer-grid {

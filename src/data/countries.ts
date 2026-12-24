@@ -1,3 +1,5 @@
+import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js/max';
+
 const COUNTRY_CODES = `
 AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
 BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
@@ -32,3 +34,22 @@ export const COUNTRIES = COUNTRY_CODES.filter((code) => code !== 'IL').map((code
     code,
     name: arabicRegionNames.of(code) ?? code
   }));
+
+export interface PhoneCountryOption {
+  code: string;
+  name: string;
+  callingCode: string;
+}
+
+export const PHONE_COUNTRIES: PhoneCountryOption[] = COUNTRIES.flatMap((country) => {
+  try {
+    return [{
+      ...country,
+      callingCode: `+${getCountryCallingCode(country.code as CountryCode)}`
+    }];
+  } catch {
+    return [];
+  }
+});
+
+export const DEFAULT_PHONE_COUNTRY_CODE = 'EG';
