@@ -734,22 +734,24 @@
 
 .phone-field {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 1fr 3fr;
   gap: 0.6rem;
 }
 
 .phone-field .form-control {
   min-width: 0;
+  text-align: center;
 }
 
 .phone-field__country {
   overflow: hidden;
-  padding-right: 2.5rem;
-  padding-left: 0.75rem;
-  text-align: left;
+  padding-right: 1.5rem;
+  padding-left: 0.25rem;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-position: right 0.75rem center;
+  background-position: right 0.25rem center;
+  font-size: 0.78rem;
 }
 
 .form-group--full {
@@ -1027,7 +1029,7 @@ textarea.form-control {
   }
 
   .phone-field {
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: 1fr 3fr;
     gap: 0.45rem;
   }
 
