@@ -186,7 +186,7 @@ export function ContactSection({ selectedService, onNotify, repository = default
 
                   <div className={`form-group ${errors.country ? 'has-error' : ''}`}>
                     <label className="form-label" htmlFor="country">
-                      الدولة
+                      الدولة <span>*</span>
                     </label>
                     <select
                       id="country"
