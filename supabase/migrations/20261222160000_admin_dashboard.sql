@@ -103,6 +103,7 @@ grant insert (full_name, phone, email, service_type, message)
   on public.contact_requests to anon, authenticated;
 grant select on public.contact_requests to authenticated;
 grant update (status) on public.contact_requests to authenticated;
+grant delete on public.contact_requests to authenticated;
 
 drop policy if exists "Anyone can read public contact settings" on public.site_settings;
 create policy "Anyone can read public contact settings"
