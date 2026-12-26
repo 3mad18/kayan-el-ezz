@@ -758,18 +758,6 @@
   grid-column: 1 / -1;
 }
 
-.form-group--service-type {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, 448px);
-  text-align: center;
-}
-
-.form-group--service-type .form-label {
-  width: 100%;
-  text-align: start;
-}
-
 .form-label {
   font-size: 0.875rem;
   font-weight: 500;
