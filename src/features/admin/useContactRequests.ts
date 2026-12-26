@@ -107,7 +107,8 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
       console.error('Failed to delete contact request.', error);
       setRequests((current) => [request, ...current].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)));
       requestIdsRef.current?.add(request.id);
-      setRequestsError('تعذر حذف الطلب. حاول مرة أخرى.');
+      const message = error instanceof Error && error.message ? error.message : 'تعذر حذف الطلب. حاول مرة أخرى.';
+      setRequestsError(message);
     }
   }, [repository]);
 

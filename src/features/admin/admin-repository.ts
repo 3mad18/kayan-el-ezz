@@ -89,11 +89,15 @@ export function createAdminRepository(client: SupabaseClient): AdminRepository {
     },
 
     async deleteRequest(id) {
-      const { error } = await client
+      const { data, error } = await client
         .from('contact_requests')
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('لم يتم حذف الطلب. تأكد من تطبيق سياسة الحذف (DELETE RLS) في Supabase.');
+      }
     },
 
     async saveContactSettings(settings) {
