@@ -107,9 +107,9 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
       console.warn('Failed to delete contact request.', error);
       setRequests((current) => [request, ...current].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)));
       requestIdsRef.current?.add(request.id);
-      const message = error instanceof Error && error.message
-        ? error.message
-        : 'تعذر حذف الطلب. تأكد من تطبيق سياسة الحذف في Supabase.';
+      const err = error as { message?: string; details?: string; hint?: string; code?: string } | null;
+      const parts = [err?.message, err?.details, err?.hint, err?.code].filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+      const message = parts.length > 0 ? parts.join(' | ') : 'تعذر حذف الطلب. تأكد من تطبيق سياسة الحذف في Supabase.';
       setRequestsError(message);
     }
   }, [repository]);
