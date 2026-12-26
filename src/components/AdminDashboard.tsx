@@ -10,7 +10,7 @@ import { useAdminAuth } from '@/features/admin/useAdminAuth';
 import { useContactRequests } from '@/features/admin/useContactRequests';
 import { useAdminSettingsEditor } from '@/features/admin/useAdminSettingsEditor';
 import { useAdminContentEditor } from '@/features/admin/useAdminContentEditor';
-import { downloadRequestsCsv, REQUEST_FILTER_LABELS, REQUEST_STATUS_LABELS } from '@/features/admin/request-export';
+import { downloadRequestsExcel, REQUEST_FILTER_LABELS, REQUEST_STATUS_LABELS } from '@/features/admin/request-export';
 import type {
   ContactRequest,
   DashboardTab,
@@ -57,6 +57,8 @@ export function AdminDashboard() {
     setRequestsSuccess, deletingIds, loadRequests, newRequestsCount, updateRequestStatus, deleteRequest
   } = useContactRequests(repository, adminAccess === 'allowed');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [exportingExcel, setExportingExcel] = useState(false);
+  const [exportError, setExportError] = useState('');
   const contentEditor = useAdminContentEditor(siteContent, repository, refreshSettings);
   const {
     contentForm, contentSaving, contentMessage, contentSaveError, newServiceForm,
@@ -331,12 +333,25 @@ export function AdminDashboard() {
               <button
                 className="btn btn--outline btn--sm"
                 type="button"
-                onClick={() => downloadRequestsCsv(visibleRequests)}
-                disabled={visibleRequests.length === 0}
+                onClick={async () => {
+                  setExportError('');
+                  setExportingExcel(true);
+                  try {
+                    await downloadRequestsExcel(visibleRequests);
+                  } catch (error) {
+                    console.error('Excel export failed:', error);
+                    setExportError('تعذّر تصدير ملف Excel. حاول مرة أخرى.');
+                  } finally {
+                    setExportingExcel(false);
+                  }
+                }}
+                disabled={visibleRequests.length === 0 || exportingExcel}
               >
-                تحميل النتائج لبرنامج Excel
+                {exportingExcel ? 'جارٍ تجهيز ملف Excel...' : 'تحميل النتائج لبرنامج Excel'}
               </button>
             </div>
+
+            {exportError && <p className="admin-error" role="alert">{exportError}</p>}
 
             {requestsSuccess && (
               <div className="admin-success admin-new-requests" role="status">
