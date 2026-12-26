@@ -50,7 +50,7 @@ export function AdminDashboard() {
   const {
     requests, visibleRequests, requestFilter, setRequestFilter, requestSearch, setRequestSearch,
     newRequestAlert, setNewRequestAlert, requestsLoading, requestsError, loadRequests,
-    newRequestsCount, updateRequestStatus
+    newRequestsCount, updateRequestStatus, deleteRequest
   } = useContactRequests(repository, adminAccess === 'allowed');
   const contentEditor = useAdminContentEditor(siteContent, repository, refreshSettings);
   const {
@@ -375,6 +375,13 @@ export function AdminDashboard() {
                         <option value="completed">مكتمل</option>
                       </select>
                     </label>
+                    <button
+                      className="btn btn--danger btn--sm"
+                      type="button"
+                      onClick={() => { if (confirm('حذف الطلب؟')) void deleteRequest(request); }}
+                    >
+                      حذف
+                    </button>
                   </article>
                 ))}
               </div>

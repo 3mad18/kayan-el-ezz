@@ -12,6 +12,7 @@ export interface AdminAuthRepository {
 export interface ContactRequestsRepository {
   loadRequests(): Promise<ContactRequest[]>;
   updateRequestStatus(id: string, status: RequestStatus): Promise<void>;
+  deleteRequest(id: string): Promise<void>;
 }
 
 export interface ContactSettingsAdminRepository {
@@ -83,6 +84,14 @@ export function createAdminRepository(client: SupabaseClient): AdminRepository {
       const { error } = await client
         .from('contact_requests')
         .update({ status })
+        .eq('id', id);
+      if (error) throw error;
+    },
+
+    async deleteRequest(id) {
+      const { error } = await client
+        .from('contact_requests')
+        .delete()
         .eq('id', id);
       if (error) throw error;
     },
