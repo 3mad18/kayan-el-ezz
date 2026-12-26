@@ -363,25 +363,32 @@ export function AdminDashboard() {
                       <span>{request.service_type}</span>
                     </div>
                     <p className="admin-request__message">{request.message}</p>
-                    <label className="admin-status-control">
-                      <span>تحديث حالة الطلب</span>
-                      <select
-                        className="form-control"
-                        value={request.status}
-                        onChange={(event) => void updateRequestStatus(request, event.target.value as RequestStatus)}
+                    <div className="admin-request__actions">
+                      <label className="admin-status-control">
+                        <span>تحديث حالة الطلب</span>
+                        <select
+                          className="form-control"
+                          value={request.status}
+                          onChange={(event) => void updateRequestStatus(request, event.target.value as RequestStatus)}
+                        >
+                          <option value="new">جديد</option>
+                          <option value="contacted">تم التواصل</option>
+                          <option value="completed">مكتمل</option>
+                        </select>
+                      </label>
+                      <button
+                        className="admin-delete-btn"
+                        type="button"
+                        aria-label={`حذف طلب ${request.full_name}`}
+                        onClick={() => {
+                          if (window.confirm(`هل تريد حذف طلب ${request.full_name}؟ لا يمكن التراجع.`)) {
+                            void deleteRequest(request);
+                          }
+                        }}
                       >
-                        <option value="new">جديد</option>
-                        <option value="contacted">تم التواصل</option>
-                        <option value="completed">مكتمل</option>
-                      </select>
-                    </label>
-                    <button
-                      className="btn btn--danger btn--sm"
-                      type="button"
-                      onClick={() => { if (confirm('حذف الطلب؟')) void deleteRequest(request); }}
-                    >
-                      حذف
-                    </button>
+                        حذف الطلب
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>

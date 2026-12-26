@@ -99,12 +99,14 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
   const deleteRequest = useCallback(async (request: ContactRequest) => {
     if (!repository) return;
     setRequests((current) => current.filter((item) => item.id !== request.id));
+    requestIdsRef.current?.delete(request.id);
     setRequestsError('');
     try {
       await repository.deleteRequest(request.id);
     } catch (error) {
       console.error('Failed to delete contact request.', error);
-      setRequests((current) => [request, ...current]);
+      setRequests((current) => [request, ...current].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)));
+      requestIdsRef.current?.add(request.id);
       setRequestsError('تعذر حذف الطلب. حاول مرة أخرى.');
     }
   }, [repository]);
