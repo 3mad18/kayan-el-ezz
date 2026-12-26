@@ -3445,15 +3445,16 @@ html[data-theme='dark'] .admin-page {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: 1.5rem;
+    gap: 0;
   }
 
   .hero .command-deck {
     display: block;
-    order: -1;
+    order: 4;
     width: 100%;
     max-width: 560px;
     min-height: 0;
+    margin-bottom: 1.5rem;
     transform: none;
     border-radius: 18px;
   }
@@ -3505,22 +3506,20 @@ html[data-theme='dark'] .admin-page {
   }
 
   .hero__content {
-    width: 100%;
-    max-width: 560px;
-    padding-top: 0;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: contents;
   }
 
   .hero__eyebrow {
+    order: 1;
     font-size: 0.74rem;
     padding: 0.42rem 0.85rem;
     margin-bottom: 0.85rem;
   }
 
   .hero__title {
+    order: 2;
+    width: 100%;
+    max-width: 560px;
     font-size: clamp(1.85rem, 6.2vw, 2.7rem);
     line-height: 1.28;
     margin-bottom: 0.75rem;
@@ -3528,6 +3527,8 @@ html[data-theme='dark'] .admin-page {
   }
 
   .hero__desc {
+    order: 3;
+    width: 100%;
     max-width: 480px;
     font-size: 0.95rem;
     line-height: 1.7;
@@ -3536,6 +3537,7 @@ html[data-theme='dark'] .admin-page {
   }
 
   .hero__actions {
+    order: 5;
     width: 100%;
     max-width: 460px;
     display: grid;
@@ -3586,10 +3588,11 @@ html[data-theme='dark'] .admin-page {
 
   .hero__main {
     justify-content: flex-start;
-    gap: 1.15rem;
+    gap: 0;
   }
 
   .hero .command-deck {
+    margin-bottom: 1.25rem;
     border-radius: 16px;
   }
 
