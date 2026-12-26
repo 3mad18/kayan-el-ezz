@@ -96,6 +96,21 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
     }
   }, [repository]);
 
+  const deleteRequest = useCallback(async (requestId: string) => {
+    if (!repository) return;
+    const previousRequests = requests;
+    setRequests((current) => current.filter((item) => item.id !== requestId));
+    setRequestsError('');
+
+    try {
+      await repository.deleteRequest(requestId);
+    } catch (error) {
+      console.error('Failed to delete contact request.', error);
+      setRequests(previousRequests);
+      setRequestsError('تعذر حذف الطلب. حاول مرة أخرى.');
+    }
+  }, [repository, requests]);
+
   return {
     requests,
     visibleRequests,
@@ -109,6 +124,7 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
     requestsError,
     loadRequests,
     newRequestsCount,
-    updateRequestStatus
+    updateRequestStatus,
+    deleteRequest
   };
 }

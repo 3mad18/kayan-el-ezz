@@ -176,7 +176,6 @@ export function AdminDashboard() {
             <p className="admin-muted">نظرة سريعة على الطلبات الواردة وإعدادات الموقع.</p>
           </div>
           <div className="admin-header__brand" aria-label={`${SITE_CONTENT.brand.nameAr} — ${SITE_CONTENT.brand.nameEn}`}>
-            <img src="/images/kayan-logo-mark.png" alt="" />
             <span className="admin-header__brand-ar">{SITE_CONTENT.brand.nameAr}</span>
             <span className="admin-header__brand-en">{SITE_CONTENT.brand.nameEn}</span>
           </div>
@@ -352,9 +351,22 @@ export function AdminDashboard() {
                           }).format(new Date(request.created_at))}
                         </p>
                       </div>
-                      <span className={`admin-status admin-status--${request.status}`}>
-                        {REQUEST_STATUS_LABELS[request.status]}
-                      </span>
+                      <div className="admin-request__actions">
+                        <span className={`admin-status admin-status--${request.status}`}>
+                          {REQUEST_STATUS_LABELS[request.status]}
+                        </span>
+                        <button
+                          className="btn btn--danger btn--sm"
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm('هل أنت متأكد من حذف هذا الطلب؟')) {
+                              void deleteRequest(request.id);
+                            }
+                          }}
+                        >
+                          حذف
+                        </button>
+                      </div>
                     </div>
                     <div className="admin-request__details">
                       <a href={`tel:${request.phone}`} dir="ltr">{request.phone}</a>
