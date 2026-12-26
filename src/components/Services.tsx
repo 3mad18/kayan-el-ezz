@@ -12,7 +12,7 @@ interface ServicesProps {
 export function Services({ onOpenService }: ServicesProps) {
   const { siteContent } = useContactSettings();
   const services = siteContent.services.filter((service) => service.visible);
-  const serviceCount = new Intl.NumberFormat('ar-EG').format(services.length);
+  const serviceCount = new Intl.NumberFormat('en-US').format(services.length);
 
   return (
     <section className="section services-section" id="services" aria-labelledby="services-title">

@@ -2,9 +2,9 @@ import React from 'react';
 import { Reveal } from './Reveal';
 
 const durations = [
-  { term: 'شهري', length: 'شهر واحد', number: '٠١' },
-  { term: 'نصف سنوي', length: '٦ أشهر', number: '٠٦' },
-  { term: 'سنوي', length: '١٢ شهرًا', number: '١٢' }
+  { term: 'شهري', length: 'شهر واحد' },
+  { term: 'نصف سنوي', length: '6 أشهر' },
+  { term: 'سنوي', length: '12 شهرًا' }
 ];
 
 export function EngagementDurations() {
@@ -20,7 +20,6 @@ export function EngagementDurations() {
       <div className="duration-options">
         {durations.map((duration) => (
           <article className="duration-option" key={duration.term}>
-            <span className="duration-option__number" aria-hidden="true">{duration.number}</span>
             <h4 className="duration-option__term">{duration.term}</h4>
             <p className="duration-option__length">{duration.length}</p>
           </article>

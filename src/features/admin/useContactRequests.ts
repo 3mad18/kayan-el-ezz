@@ -11,8 +11,11 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
   const [newRequestAlert, setNewRequestAlert] = useState(0);
   const [requestsLoading, setRequestsLoading] = useState(false);
   const [requestsError, setRequestsError] = useState('');
+  const [requestsSuccess, setRequestsSuccess] = useState('');
+  const [deletingIds, setDeletingIds] = useState<string[]>([]);
   const requestIdsRef = useRef<Set<string> | null>(null);
   const requestsLoadingRef = useRef(false);
+  const deletingIdsRef = useRef<Set<string>>(new Set());
 
   const loadRequests = useCallback(async (background = false) => {
     if (!repository || requestsLoadingRef.current) return;
@@ -22,15 +25,16 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
 
     try {
       const nextRequests = await repository.loadRequests();
+      const filteredNext = nextRequests.filter((request) => !deletingIdsRef.current.has(request.id));
       const previousIds = requestIdsRef.current;
       if (previousIds) {
-        const addedNewRequests = nextRequests.filter(
+        const addedNewRequests = filteredNext.filter(
           (request) => request.status === 'new' && !previousIds.has(request.id)
         ).length;
         if (addedNewRequests > 0) setNewRequestAlert((count) => count + addedNewRequests);
       }
-      requestIdsRef.current = new Set(nextRequests.map((request) => request.id));
-      setRequests(nextRequests);
+      requestIdsRef.current = new Set(filteredNext.map((request) => request.id));
+      setRequests(filteredNext);
     } catch (error) {
       console.error('Failed to load contact requests.', error);
       setRequestsError('تعذر تحميل الطلبات. تحقق من اتصال Supabase وصلاحيات المدير.');
@@ -84,6 +88,7 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
     const previousStatus = request.status;
     setRequests((current) => current.map((item) => item.id === request.id ? { ...item, status } : item));
     setRequestsError('');
+    setRequestsSuccess('');
 
     try {
       await repository.updateRequestStatus(request.id, status);
@@ -96,21 +101,33 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
     }
   }, [repository]);
 
-  const deleteRequest = useCallback(async (request: ContactRequest) => {
-    if (!repository) return;
-    setRequests((current) => current.filter((item) => item.id !== request.id));
-    requestIdsRef.current?.delete(request.id);
+  const deleteRequest = useCallback(async (request: ContactRequest): Promise<boolean> => {
+    if (!repository || deletingIdsRef.current.has(request.id)) return false;
+    deletingIdsRef.current.add(request.id);
+    setDeletingIds(Array.from(deletingIdsRef.current));
     setRequestsError('');
+    setRequestsSuccess('');
+
     try {
       await repository.deleteRequest(request.id);
+      setRequests((current) => current.filter((item) => item.id !== request.id));
+      requestIdsRef.current?.delete(request.id);
+      setRequestsSuccess(`تم حذف طلب ${request.full_name} بنجاح.`);
+      return true;
     } catch (error) {
       console.warn('Failed to delete contact request.', error);
-      setRequests((current) => [request, ...current].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at)));
-      requestIdsRef.current?.add(request.id);
       const err = error as { message?: string; details?: string; hint?: string; code?: string } | null;
-      const parts = [err?.message, err?.details, err?.hint, err?.code].filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
-      const message = parts.length > 0 ? parts.join(' | ') : 'تعذر حذف الطلب. تأكد من تطبيق سياسة الحذف في Supabase.';
-      setRequestsError(message);
+      if (err?.code === '42501') {
+        setRequestsError('لا توجد صلاحية لحذف الطلبات في Supabase. شغّل ملف التحديث 20261226120000_allow_admin_delete_contact_requests.sql ثم أعد المحاولة.');
+      } else {
+        const parts = [err?.message, err?.details, err?.hint, err?.code].filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+        const message = parts.length > 0 ? parts.join(' | ') : 'تعذر حذف الطلب. تأكد من تطبيق سياسة الحذف في Supabase.';
+        setRequestsError(message);
+      }
+      return false;
+    } finally {
+      deletingIdsRef.current.delete(request.id);
+      setDeletingIds(Array.from(deletingIdsRef.current));
     }
   }, [repository]);
 
@@ -125,6 +142,9 @@ export function useContactRequests(repository: ContactRequestsRepository | null,
     setNewRequestAlert,
     requestsLoading,
     requestsError,
+    requestsSuccess,
+    setRequestsSuccess,
+    deletingIds,
     loadRequests,
     newRequestsCount,
     updateRequestStatus,

@@ -3,14 +3,21 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ContactSettings } from '@/data/site-content';
+import { parseCountryEntries } from '@/lib/country-display';
 import type { ContactSettingsAdminRepository } from './admin-repository';
 import type { SettingsForm } from './types';
 import { normalizeSettingsForm, validateSettingsForm } from './validation';
 
 function toSettingsForm(settings: ContactSettings): SettingsForm {
+  const entries = parseCountryEntries(settings.countryAr, settings.countryCode);
+  const first = entries[0] ?? { name: settings.countryAr, code: settings.countryCode };
+  const second = entries[1] ?? { name: '', code: '' };
+
   return {
-    countryName: settings.countryAr,
-    countryCode: settings.countryCode,
+    primaryCountryName: first.name,
+    primaryCountryCode: first.code,
+    secondaryCountryName: second.name,
+    secondaryCountryCode: second.code,
     phoneDisplay: settings.phoneDisplay,
     phoneNumber: settings.phoneHref.replace(/^tel:/, ''),
     whatsappNumber: settings.whatsappNumber,
@@ -25,16 +32,39 @@ export function useAdminSettingsEditor(
   refreshSettings: () => Promise<boolean>
 ) {
   const [settingsForm, setSettingsForm] = useState<SettingsForm>(() => toSettingsForm(settings));
+  const [showSecondCountry, setShowSecondCountry] = useState<boolean>(() => {
+    const initial = toSettingsForm(settings);
+    return Boolean(initial.secondaryCountryName || initial.secondaryCountryCode);
+  });
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsMessage, setSettingsMessage] = useState('');
   const [settingsSaveError, setSettingsSaveError] = useState('');
 
   useEffect(() => {
-    setSettingsForm(toSettingsForm(settings));
+    const next = toSettingsForm(settings);
+    setSettingsForm(next);
+    setShowSecondCountry(Boolean(next.secondaryCountryName || next.secondaryCountryCode));
   }, [settings]);
 
   function updateSettingsField(field: keyof SettingsForm, value: string) {
     setSettingsForm((current) => ({ ...current, [field]: value }));
+    setSettingsMessage('');
+    setSettingsSaveError('');
+  }
+
+  function addSecondCountry() {
+    setShowSecondCountry(true);
+    setSettingsMessage('');
+    setSettingsSaveError('');
+  }
+
+  function removeSecondCountry() {
+    setShowSecondCountry(false);
+    setSettingsForm((current) => ({
+      ...current,
+      secondaryCountryName: '',
+      secondaryCountryCode: ''
+    }));
     setSettingsMessage('');
     setSettingsSaveError('');
   }
@@ -70,7 +100,17 @@ export function useAdminSettingsEditor(
       setSettingsMessage('تم تحديث بيانات التواصل في الموقع.');
     } catch (error) {
       console.error('Failed to save contact settings.', error);
-      setSettingsSaveError('تعذر حفظ الإعدادات. تحقق من صلاحيات المدير وحاول مرة أخرى.');
+      const pgCode =
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      if (pgCode === '23514') {
+        setSettingsSaveError(
+          'قاعدة البيانات لا تسمح بطول اسم الدولة أو الرمز الحالي. طبّق التحديث 20261226140000_allow_multiple_countries_in_settings.sql على Supabase، أو اختصر رمز الدولة إلى 10 أحرف (مثل USA-EG).'
+        );
+      } else {
+        setSettingsSaveError('تعذر حفظ الإعدادات. تحقق من صلاحيات المدير وحاول مرة أخرى.');
+      }
     } finally {
       setSettingsSaving(false);
     }
@@ -78,10 +118,13 @@ export function useAdminSettingsEditor(
 
   return {
     settingsForm,
+    showSecondCountry,
     settingsSaving,
     settingsMessage,
     settingsSaveError,
     updateSettingsField,
+    addSecondCountry,
+    removeSecondCountry,
     updateSettingsSocialLink,
     saveSettings
   };

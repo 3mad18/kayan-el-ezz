@@ -8,10 +8,13 @@ export function About() {
     <section className="section section--band" id="about" aria-labelledby="about-title">
       <div className="container">
         <div className="about-grid">
-          <Reveal>
+          <Reveal className="about-heading">
             <h2 className="section-title about-title" id="about-title">
               شريك أعمال يجمع <span className="text-gold">الخبرة البشرية</span> والذكاء التشغيلي
             </h2>
+          </Reveal>
+
+          <Reveal className="about-pillars-wrap">
             <div className="about-pillars">
               {SITE_CONTENT.aboutFocus.map((item) => (
                 <div key={item.title} className="about-pillar">

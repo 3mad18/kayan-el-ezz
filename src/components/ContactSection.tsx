@@ -13,6 +13,7 @@ import {
 } from './Icons';
 import { Reveal } from './Reveal';
 import { useContactSettings } from './ContactSettingsProvider';
+import { CountryList } from './CountryList';
 import { getSupabaseBrowserClient } from '@/lib/supabase';
 import { COUNTRIES, PHONE_COUNTRIES } from '@/data/countries';
 import {
@@ -87,9 +88,13 @@ export function ContactSection({ selectedService, onNotify, repository = default
               </div>
               <div>
                 <p className="contact-card__label">الدولة</p>
-                <p className="contact-card__value">
-                  {settings.countryCode} — {settings.countryAr}
-                </p>
+                <div className="contact-card__value">
+                  <CountryList
+                    countryName={settings.countryAr}
+                    countryCode={settings.countryCode}
+                    variant="card"
+                  />
+                </div>
                 <p className="contact-card__note">خدمات عن بُعد للشركات والعملاء</p>
               </div>
             </div>

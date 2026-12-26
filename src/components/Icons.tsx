@@ -16,6 +16,15 @@ export function ArrowLeftIcon() {
   );
 }
 
+export function ArrowDownIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 5v14" />
+      <path d="m6 13 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function MenuIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -153,21 +162,21 @@ export function DomainIcon({ name }: { name: IconName }) {
       );
     case 'users':
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19" />
-          <circle cx="10" cy="8" r="3.2" />
-          <path d="M20 19v-1.5a3.2 3.2 0 0 0-2.5-3.1" />
-          <path d="M15.8 5.2a3.1 3.1 0 0 1 0 5.6" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="9.5" cy="7.75" r="3.25" fill="currentColor" fillOpacity="0.14" />
+          <path d="M3.5 19.25v-1.25a4.5 4.5 0 0 1 4.5-4.5h3a4.5 4.5 0 0 1 4.5 4.5v1.25" />
+          <circle cx="17.25" cy="8.5" r="2.25" />
+          <path d="M17.25 13.75a3.75 3.75 0 0 1 3.25 3.7v1.8" />
         </svg>
       );
     case 'chart':
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 19h16" />
-          <path d="M7 16v-4" />
-          <path d="M12 16V9" />
-          <path d="M17 16v-9" />
-          <path d="m6.5 9.5 4.5-3 3.5 2 3.5-3.5" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3.5" y="13.5" width="3.5" height="6" rx="1" fill="currentColor" fillOpacity="0.14" />
+          <rect x="10.25" y="10.5" width="3.5" height="9" rx="1" fill="currentColor" fillOpacity="0.14" />
+          <rect x="17" y="6.5" width="3.5" height="13" rx="1" fill="currentColor" fillOpacity="0.14" />
+          <path d="m4.5 9.5 5-3.5 4 2.5 5.5-4" />
+          <path d="M16 4.5h3v3" />
         </svg>
       );
     case 'blueprint':
@@ -182,19 +191,21 @@ export function DomainIcon({ name }: { name: IconName }) {
       );
     case 'code':
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m8.5 8-4.5 4 4.5 4" />
-          <path d="m15.5 8 4.5 4-4.5 4" />
-          <path d="m13.5 5-3 14" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="4.5" width="18" height="15" rx="3" fill="currentColor" fillOpacity="0.1" />
+          <path d="m9.25 9.75-2.5 2.25 2.5 2.25" />
+          <path d="m14.75 9.75 2.5 2.25-2.5 2.25" />
+          <path d="m12.8 8.75-1.6 6.5" />
         </svg>
       );
     case 'headset':
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 13a8 8 0 0 1 16 0" />
-          <rect x="3.5" y="13" width="3.5" height="5.5" rx="1.5" />
-          <rect x="17" y="13" width="3.5" height="5.5" rx="1.5" />
-          <path d="M19 18.5a3.5 3.5 0 0 1-3.5 2.5h-2.5" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4.5 13v-1a7.5 7.5 0 0 1 15 0v1" />
+          <rect x="3.5" y="12" width="3.5" height="5.5" rx="1.75" fill="currentColor" fillOpacity="0.14" />
+          <rect x="17" y="12" width="3.5" height="5.5" rx="1.75" fill="currentColor" fillOpacity="0.14" />
+          <path d="M18.75 17.5a3.25 3.25 0 0 1-3.25 3h-2" />
+          <circle cx="12" cy="20.5" r="1.25" fill="currentColor" />
         </svg>
       );
     case 'award':
@@ -206,11 +217,13 @@ export function DomainIcon({ name }: { name: IconName }) {
       );
     case 'sliders':
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 7h9m4 0h3M4 12h3m4 0h9M4 17h11m4 0h1" />
-          <circle cx="15" cy="7" r="2" />
-          <circle cx="9" cy="12" r="2" />
-          <circle cx="17" cy="17" r="2" />
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="6.25" cy="6.25" r="2.25" fill="currentColor" fillOpacity="0.14" />
+          <circle cx="17.75" cy="6.25" r="2.25" fill="currentColor" fillOpacity="0.14" />
+          <circle cx="12" cy="17.75" r="2.5" fill="currentColor" fillOpacity="0.14" />
+          <path d="M8.5 6.25h7" />
+          <path d="M7.5 8.15 10.6 15.5" />
+          <path d="M16.5 8.15 13.4 15.5" />
         </svg>
       );
     case 'zap':

@@ -29,7 +29,7 @@ export function buildRequestsCsv(requests: ContactRequest[]) {
       request.service_type,
       request.message,
       REQUEST_STATUS_LABELS[request.status],
-      new Date(request.created_at).toLocaleString('ar-EG')
+      new Date(request.created_at).toLocaleString('ar-EG-u-nu-latn')
     ])
   ];
   return `\uFEFF${rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n')}`;

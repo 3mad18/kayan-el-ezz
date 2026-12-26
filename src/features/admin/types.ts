@@ -18,8 +18,10 @@ export interface ContactRequest {
 }
 
 export interface SettingsForm {
-  countryName: string;
-  countryCode: string;
+  primaryCountryName: string;
+  primaryCountryCode: string;
+  secondaryCountryName: string;
+  secondaryCountryCode: string;
   phoneDisplay: string;
   phoneNumber: string;
   whatsappNumber: string;

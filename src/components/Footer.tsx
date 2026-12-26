@@ -5,6 +5,7 @@ import { SITE_CONTENT } from '@/data/site-content';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { BrandMark, MapPinIcon, PhoneIcon, SocialPlatformIcon, WhatsAppIcon } from './Icons';
 import { useContactSettings } from './ContactSettingsProvider';
+import { CountryList } from './CountryList';
 
 interface FooterProps {
   onOpenService: (serviceId: string) => void;
@@ -35,17 +36,23 @@ export function Footer({ onOpenService }: FooterProps) {
               </span>
             </a>
             <p>{SITE_CONTENT.brand.footerSummary}</p>
-          </div>
-
-          <div>
-            <h3 className="footer-heading">روابط الموقع</h3>
-            <nav className="footer-links" aria-label="روابط التذييل">
-              {SITE_CONTENT.navLinks.map((link) => (
-                <a key={link.id} href={link.href} className="footer-link">
-                  {link.label}
-                </a>
-              ))}
-            </nav>
+            {socialLinks.length > 0 && (
+              <div className="footer-social-links" aria-label="روابط التواصل الاجتماعي">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.platform}
+                    className={`footer-social-link footer-social-link--${link.platform}`}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    title={link.label}
+                  >
+                    <SocialPlatformIcon platform={link.platform} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
@@ -73,11 +80,13 @@ export function Footer({ onOpenService }: FooterProps) {
                   {settings.phoneDisplay}
                 </a>
               </div>
-              <div className="footer-contact-item">
+              <div className="footer-contact-item footer-contact-item--countries">
                 <MapPinIcon />
-                <span>
-                  {settings.countryCode} — {settings.countryAr}
-                </span>
+                <CountryList
+                  countryName={settings.countryAr}
+                  countryCode={settings.countryCode}
+                  variant="footer"
+                />
               </div>
               {waUrl && (
                 <div className="footer-contact-item">
@@ -88,23 +97,6 @@ export function Footer({ onOpenService }: FooterProps) {
                 </div>
               )}
             </div>
-            {socialLinks.length > 0 && (
-              <div className="footer-social-links" aria-label="روابط التواصل الاجتماعي">
-                {socialLinks.map((link) => (
-                  <a
-                    key={link.platform}
-                    className={`footer-social-link footer-social-link--${link.platform}`}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={link.label}
-                    title={link.label}
-                  >
-                    <SocialPlatformIcon platform={link.platform} />
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 

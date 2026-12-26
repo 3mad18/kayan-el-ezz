@@ -73,6 +73,7 @@ export default function RootLayout({
       dir="rtl"
       className={ibmPlexArabic.variable}
       data-theme="dark"
+      data-mobile-section="home"
       suppressHydrationWarning
     >
       <head>
@@ -89,6 +90,10 @@ export default function RootLayout({
               console.warn('Unable to read the saved theme preference.', error);
             }
             document.documentElement.dataset.theme = theme;
+
+            const validSections = ['home', 'about', 'services', 'why-us', 'contact'];
+            const hash = window.location.hash.replace('#', '');
+            document.documentElement.dataset.mobileSection = validSections.includes(hash) ? hash : 'home';
           })();`
           }}
         />

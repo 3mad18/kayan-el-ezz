@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
-import { ArrowLeftIcon, WhatsAppIcon } from './Icons';
+import { ArrowDownIcon, WhatsAppIcon } from './Icons';
 import { Reveal } from './Reveal';
 import { useContactSettings } from './ContactSettingsProvider';
 import { EngagementDurations } from './EngagementDurations';
@@ -28,12 +28,6 @@ export function CtaBanner() {
         </p>
         <EngagementDurations />
         <div className="cta-section__actions">
-          <a href="#contact" className="btn btn--primary btn--lg">
-            <span>تواصل معنا مباشرة</span>
-            <span className="btn__icon btn__arrow">
-              <ArrowLeftIcon />
-            </span>
-          </a>
           {waUrl && (
             <a
               href={waUrl}
@@ -47,6 +41,12 @@ export function CtaBanner() {
               <span>محادثة عبر واتساب</span>
             </a>
           )}
+          <a href="#contact" className="btn btn--primary btn--lg">
+            <span>تواصل معنا مباشرة</span>
+            <span className="btn__icon btn__arrow--down">
+              <ArrowDownIcon />
+            </span>
+          </a>
         </div>
       </Reveal>
     </section>

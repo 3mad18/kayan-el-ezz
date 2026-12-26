@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SITE_CONTENT } from '@/data/site-content';
 import { getSupabaseBrowserClient, getSupabaseConfigurationError } from '@/lib/supabase';
 import { useContactSettings } from './ContactSettingsProvider';
+import { CountryList } from './CountryList';
 import { createAdminRepository } from '@/features/admin/admin-repository';
 import { useAdminAuth } from '@/features/admin/useAdminAuth';
 import { useContactRequests } from '@/features/admin/useContactRequests';
@@ -34,10 +35,13 @@ export function AdminDashboard() {
   const settingsEditor = useAdminSettingsEditor(settings, repository, refreshSettings);
   const {
     settingsForm,
+    showSecondCountry,
     settingsSaving,
     settingsMessage,
     settingsSaveError,
     updateSettingsField,
+    addSecondCountry,
+    removeSecondCountry,
     updateSettingsSocialLink,
     saveSettings
   } = settingsEditor;
@@ -49,9 +53,10 @@ export function AdminDashboard() {
 
   const {
     requests, visibleRequests, requestFilter, setRequestFilter, requestSearch, setRequestSearch,
-    newRequestAlert, setNewRequestAlert, requestsLoading, requestsError, loadRequests,
-    newRequestsCount, updateRequestStatus, deleteRequest
+    newRequestAlert, setNewRequestAlert, requestsLoading, requestsError, requestsSuccess,
+    setRequestsSuccess, deletingIds, loadRequests, newRequestsCount, updateRequestStatus, deleteRequest
   } = useContactRequests(repository, adminAccess === 'allowed');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const contentEditor = useAdminContentEditor(siteContent, repository, refreshSettings);
   const {
     contentForm, contentSaving, contentMessage, contentSaveError, newServiceForm,
@@ -202,35 +207,6 @@ export function AdminDashboard() {
           </span>
         </section>
 
-        <div className="admin-stats" aria-label="ملخص الطلبات">
-          <div className="admin-stat">
-            <span className="admin-stat__label">طلبات جديدة</span>
-            <strong className="admin-stat__value">{newRequestsCount}</strong>
-          </div>
-          <div className="admin-stat">
-            <span className="admin-stat__label">نتيجة البحث الحالية</span>
-            <strong className="admin-stat__value">{visibleRequests.length}</strong>
-          </div>
-          <div className="admin-stat">
-            <span className="admin-stat__label">الطلبات المحفوظة</span>
-            <strong className="admin-stat__value">{requests.length}</strong>
-          </div>
-        </div>
-
-        {settingsStatus !== 'ready' && (
-          <p className="admin-notice" role="status">
-            إعدادات التواصل لم تُحمّل بالكامل: {settingsError ?? 'جارٍ التحميل...'}
-          </p>
-        )}
-        {newRequestAlert > 0 && (
-          <div className="admin-success admin-new-requests" role="status">
-            وصل {newRequestAlert} طلب جديد منذ آخر تحديث.
-            <button type="button" className="admin-inline-button" onClick={() => setNewRequestAlert(0)}>
-              إخفاء
-            </button>
-          </div>
-        )}
-
         <div className="admin-tabs" role="tablist" aria-label="أقسام لوحة التحكم">
           <button
             className={`admin-tab ${activeTab === 'requests' ? 'is-active' : ''}`}
@@ -273,6 +249,35 @@ export function AdminDashboard() {
             المحتوى والخدمات
           </button>
         </div>
+
+        <div className="admin-stats" aria-label="ملخص الطلبات">
+          <div className="admin-stat">
+            <span className="admin-stat__label">طلبات جديدة</span>
+            <strong className="admin-stat__value">{newRequestsCount}</strong>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat__label">نتيجة البحث الحالية</span>
+            <strong className="admin-stat__value">{visibleRequests.length}</strong>
+          </div>
+          <div className="admin-stat">
+            <span className="admin-stat__label">الطلبات المحفوظة</span>
+            <strong className="admin-stat__value">{requests.length}</strong>
+          </div>
+        </div>
+
+        {settingsStatus !== 'ready' && (
+          <p className="admin-notice" role="status">
+            إعدادات التواصل لم تُحمّل بالكامل: {settingsError ?? 'جارٍ التحميل...'}
+          </p>
+        )}
+        {newRequestAlert > 0 && (
+          <div className="admin-success admin-new-requests" role="status">
+            وصل {newRequestAlert} طلب جديد منذ آخر تحديث.
+            <button type="button" className="admin-inline-button" onClick={() => setNewRequestAlert(0)}>
+              إخفاء
+            </button>
+          </div>
+        )}
 
         <section
           className="admin-panel admin-panel--tab"
@@ -333,6 +338,14 @@ export function AdminDashboard() {
               </button>
             </div>
 
+            {requestsSuccess && (
+              <div className="admin-success admin-new-requests" role="status">
+                <span>{requestsSuccess}</span>
+                <button type="button" className="admin-inline-button" onClick={() => setRequestsSuccess('')}>
+                  إخفاء
+                </button>
+              </div>
+            )}
             {requestsError && <p className="admin-error" role="alert">{requestsError}</p>}
             {requestsLoading && requests.length === 0 ? (
               <p className="admin-empty" role="status">جارٍ تحميل الطلبات...</p>
@@ -346,7 +359,7 @@ export function AdminDashboard() {
                       <div>
                         <h3>{request.full_name}</h3>
                         <p className="admin-request__date">
-                          {new Intl.DateTimeFormat('ar-EG', {
+                          {new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
                             dateStyle: 'medium',
                             timeStyle: 'short'
                           }).format(new Date(request.created_at))}
@@ -376,18 +389,49 @@ export function AdminDashboard() {
                           <option value="completed">مكتمل</option>
                         </select>
                       </label>
-                      <button
-                        className="admin-delete-btn"
-                        type="button"
-                        aria-label={`حذف طلب ${request.full_name}`}
-                        onClick={() => {
-                          if (window.confirm(`هل تريد حذف طلب ${request.full_name}؟ لا يمكن التراجع.`)) {
-                            void deleteRequest(request);
-                          }
-                        }}
-                      >
-                        حذف الطلب
-                      </button>
+                      {(() => {
+                        const isDeleting = deletingIds.includes(request.id);
+                        const isConfirming = confirmDeleteId === request.id;
+
+                        if (isConfirming) {
+                          return (
+                            <div className="admin-delete-confirm" role="group" aria-label={`تأكيد حذف طلب ${request.full_name}`}>
+                              <button
+                                className="admin-delete-btn admin-delete-btn--confirm"
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={() => {
+                                  void deleteRequest(request).finally(() => {
+                                    setConfirmDeleteId((current) => current === request.id ? null : current);
+                                  });
+                                }}
+                              >
+                                {isDeleting ? 'جارٍ الحذف...' : 'تأكيد الحذف'}
+                              </button>
+                              <button
+                                className="btn btn--outline btn--sm"
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={() => setConfirmDeleteId(null)}
+                              >
+                                إلغاء
+                              </button>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <button
+                            className="admin-delete-btn"
+                            type="button"
+                            disabled={isDeleting}
+                            aria-label={`حذف طلب ${request.full_name}`}
+                            onClick={() => setConfirmDeleteId(request.id)}
+                          >
+                            {isDeleting ? 'جارٍ الحذف...' : 'حذف الطلب'}
+                          </button>
+                        );
+                      })()}
                     </div>
                   </article>
                 ))}
@@ -411,26 +455,117 @@ export function AdminDashboard() {
             </div>
 
             <form className="admin-form admin-form--settings" onSubmit={saveSettings}>
-              <label className="form-group">
-                <span className="form-label">اسم الدولة المعروض</span>
-                <input
-                  className="form-control"
-                  required
-                  maxLength={100}
-                  value={settingsForm.countryName}
-                  onChange={(event) => updateSettingsField('countryName', event.target.value)}
-                />
-              </label>
-              <label className="form-group">
-                <span className="form-label">رمز الدولة (مثل USA أو KSA)</span>
-                <input
-                  className="form-control"
-                  required
-                  maxLength={10}
-                  value={settingsForm.countryCode}
-                  onChange={(event) => updateSettingsField('countryCode', event.target.value)}
-                />
-              </label>
+              <fieldset className="admin-content-section admin-countries-section">
+                <legend>الدول المعروضة ورموزها</legend>
+                <div className="admin-country-card">
+                  <div className="admin-country-card__head">
+                    <span className="admin-country-card__title">الدولة الأولى (الأساسية)</span>
+                  </div>
+                  <div className="admin-country-row">
+                    <label className="form-group">
+                      <span className="form-label">اسم الدولة</span>
+                      <input
+                        className="form-control"
+                        required
+                        maxLength={72}
+                        placeholder="مثال: الولايات المتحدة الأمريكية"
+                        value={settingsForm.primaryCountryName}
+                        onChange={(event) => updateSettingsField('primaryCountryName', event.target.value)}
+                      />
+                    </label>
+                    <label className="form-group">
+                      <span className="form-label">رمز الدولة</span>
+                      <input
+                        className="form-control admin-country-code-input"
+                        dir="ltr"
+                        required
+                        maxLength={10}
+                        placeholder="USA"
+                        value={settingsForm.primaryCountryCode}
+                        onChange={(event) =>
+                          updateSettingsField('primaryCountryCode', event.target.value.toUpperCase())
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {showSecondCountry ? (
+                  <div className="admin-country-card">
+                    <div className="admin-country-card__head">
+                      <span className="admin-country-card__title">الدولة الثانية</span>
+                      <button
+                        type="button"
+                        className="admin-country-remove-btn"
+                        onClick={removeSecondCountry}
+                      >
+                        حذف الدولة الثانية
+                      </button>
+                    </div>
+                    <div className="admin-country-row">
+                      <label className="form-group">
+                        <span className="form-label">اسم الدولة الثانية</span>
+                        <input
+                          className="form-control"
+                          required
+                          maxLength={72}
+                          placeholder="مثال: مصر"
+                          value={settingsForm.secondaryCountryName}
+                          onChange={(event) => updateSettingsField('secondaryCountryName', event.target.value)}
+                        />
+                      </label>
+                      <label className="form-group">
+                        <span className="form-label">رمز الدولة الثانية</span>
+                        <input
+                          className="form-control admin-country-code-input"
+                          dir="ltr"
+                          required
+                          maxLength={10}
+                          placeholder="EG"
+                          value={settingsForm.secondaryCountryCode}
+                          onChange={(event) =>
+                            updateSettingsField('secondaryCountryCode', event.target.value.toUpperCase())
+                          }
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn--outline admin-country-add-btn"
+                      onClick={addSecondCountry}
+                    >
+                      + إضافة دولة ثانية
+                    </button>
+                  </div>
+                )}
+
+                {(() => {
+                  const previewEntries = [
+                    {
+                      name: settingsForm.primaryCountryName.trim(),
+                      code: settingsForm.primaryCountryCode.trim().toUpperCase()
+                    },
+                    ...(showSecondCountry
+                      ? [
+                          {
+                            name: settingsForm.secondaryCountryName.trim(),
+                            code: settingsForm.secondaryCountryCode.trim().toUpperCase()
+                          }
+                        ]
+                      : [])
+                  ].filter((entry) => entry.name || entry.code);
+                  if (previewEntries.length === 0) return null;
+                  return (
+                    <div className="admin-country-preview" aria-live="polite">
+                      <span className="admin-country-preview__label">معاينة العرض في الموقع</span>
+                      <CountryList entries={previewEntries} variant="preview" />
+                    </div>
+                  );
+                })()}
+              </fieldset>
               <label className="form-group">
                 <span className="form-label">رقم الهاتف المعروض</span>
                 <input

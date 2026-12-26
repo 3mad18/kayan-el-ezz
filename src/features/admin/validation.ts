@@ -1,10 +1,15 @@
 import type { HeroContent } from '@/data/site-content';
+import { serializeCountryEntries } from '@/lib/country-display';
 import type { ContentForm, SettingsForm, ContactSettingsUpdate } from './types';
 
 export function normalizeSettingsForm(form: SettingsForm): ContactSettingsUpdate {
+  const { countryName, countryCode } = serializeCountryEntries([
+    { name: form.primaryCountryName, code: form.primaryCountryCode },
+    { name: form.secondaryCountryName, code: form.secondaryCountryCode }
+  ]);
   return {
-    countryName: form.countryName.trim(),
-    countryCode: form.countryCode.trim(),
+    countryName,
+    countryCode,
     phoneDisplay: form.phoneDisplay.trim(),
     phoneNumber: form.phoneNumber.trim().replace(/[\s\-()]/g, ''),
     whatsappNumber: form.whatsappNumber.trim().replace(/[\s\-()]/g, '').replace(/^\+/, ''),
@@ -14,9 +19,30 @@ export function normalizeSettingsForm(form: SettingsForm): ContactSettingsUpdate
 }
 
 export function validateSettingsForm(form: SettingsForm): string | null {
+  const primaryName = form.primaryCountryName.trim();
+  const primaryCode = form.primaryCountryCode.trim().toUpperCase();
+  const secondaryName = form.secondaryCountryName.trim();
+  const secondaryCode = form.secondaryCountryCode.trim().toUpperCase();
+  const hasSecondary = secondaryName.length > 0 || secondaryCode.length > 0;
+
+  if (primaryName.length < 2 || primaryName.length > 72) {
+    return 'أدخل اسم الدولة الأولى (بين حرفين و72 حرفًا).';
+  }
+  if (!/^[A-Za-z0-9]{2,10}$/.test(primaryCode)) {
+    return 'أدخل رمز الدولة الأولى بحروف أو أرقام إنجليزية فقط (مثل USA أو EG أو KSA).';
+  }
+  if (hasSecondary) {
+    if (secondaryName.length < 2 || secondaryName.length > 72) {
+      return 'أدخل اسم الدولة الثانية بالكامل (بين حرفين و72 حرفًا) أو احذف الدولة الثانية.';
+    }
+    if (!/^[A-Za-z0-9]{2,10}$/.test(secondaryCode)) {
+      return 'أدخل رمز الدولة الثانية بحروف أو أرقام إنجليزية فقط (مثل EG أو KSA أو UAE).';
+    }
+  }
+
   const normalized = normalizeSettingsForm(form);
-  if (!normalized.countryName || !/^[A-Za-z0-9-]{2,10}$/.test(normalized.countryCode)) {
-    return 'أدخل اسم الدولة ورمزًا صحيحًا للدولة مثل USA أو KSA.';
+  if (normalized.countryName.length > 150 || normalized.countryCode.length > 24) {
+    return 'طول أسماء الدول أو رموزها يتجاوز الحد المسموح به.';
   }
   if (!/^\+?\d{7,16}$/.test(normalized.phoneNumber) || normalized.phoneDisplay.length < 7) {
     return 'أدخل رقم هاتف دوليًا صحيحًا، ورقمًا ظاهرًا للزوار.';
