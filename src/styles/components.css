@@ -914,6 +914,14 @@ textarea.form-control {
   gap: var(--space-4);
 }
 
+.footer-about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: var(--space-5);
+}
+
 .footer-social-links {
   display: flex;
   flex-wrap: wrap;
@@ -1068,6 +1076,17 @@ textarea.form-control {
     width: 16px;
     height: 16px;
     margin-top: 0.15rem;
+  }
+
+  .footer-about__actions {
+    margin-top: var(--space-4);
+    gap: 0.55rem;
+  }
+
+  .footer-about__actions .btn {
+    min-height: 40px;
+    padding-inline: 0.9rem;
+    font-size: 0.84rem;
   }
 
   .footer-social-links {

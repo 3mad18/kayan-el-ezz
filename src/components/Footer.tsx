@@ -3,7 +3,7 @@
 import React from 'react';
 import { SITE_CONTENT } from '@/data/site-content';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
-import { BrandMark, MapPinIcon, PhoneIcon, SocialPlatformIcon, WhatsAppIcon } from './Icons';
+import { ArrowLeftIcon, BrandMark, MapPinIcon, PhoneIcon, SocialPlatformIcon, WhatsAppIcon } from './Icons';
 import { useContactSettings } from './ContactSettingsProvider';
 import { CountryList } from './CountryList';
 
@@ -36,6 +36,27 @@ export function Footer({ onOpenService }: FooterProps) {
               </span>
             </a>
             <p>{SITE_CONTENT.brand.footerSummary}</p>
+            <div className="footer-about__actions">
+              <a href="#contact" className="btn btn--primary btn--sm">
+                <span>تواصل معنا</span>
+                <span className="btn__icon btn__arrow">
+                  <ArrowLeftIcon />
+                </span>
+              </a>
+              {waUrl && (
+                <a
+                  href={waUrl}
+                  className="btn btn--whatsapp btn--sm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="btn__icon">
+                    <WhatsAppIcon />
+                  </span>
+                  <span>واتساب</span>
+                </a>
+              )}
+            </div>
             {socialLinks.length > 0 && (
               <div className="footer-social-links" aria-label="روابط التواصل الاجتماعي">
                 {socialLinks.map((link) => (
